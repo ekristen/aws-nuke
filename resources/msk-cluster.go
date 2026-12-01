@@ -3,8 +3,7 @@ package resources
 import (
 	"context"
 
-	"github.com/aws/aws-sdk-go/aws"           //nolint:staticcheck
-	"github.com/aws/aws-sdk-go/service/kafka" //nolint:staticcheck
+	"github.com/aws/aws-sdk-go-v2/service/kafka"
 
 	"github.com/ekristen/libnuke/pkg/registry"
 	"github.com/ekristen/libnuke/pkg/resource"
@@ -24,61 +23,63 @@ func init() {
 	})
 }
 
-type MSKClusterLister struct{}
+type MSKClusterLister struct {
+	svc MSKAPI
+}
 
-func (l *MSKClusterLister) List(_ context.Context, o interface{}) ([]resource.Resource, error) {
+func (l *MSKClusterLister) List(ctx context.Context, o interface{}) ([]resource.Resource, error) {
 	opts := o.(*nuke.ListerOpts)
 
-	svc := kafka.New(opts.Session)
-
-	resp, err := svc.ListClusters(&kafka.ListClustersInput{})
-	if err != nil {
-		return nil, err
+	svc := l.svc
+	if svc == nil {
+		svc = kafka.NewFromConfig(*opts.Config)
 	}
 
 	resources := make([]resource.Resource, 0)
-	for _, cluster := range resp.ClusterInfoList {
-		resources = append(resources, &MSKCluster{
-			svc:  svc,
-			arn:  *cluster.ClusterArn,
-			name: *cluster.ClusterName,
-			tags: cluster.Tags,
-		})
+
+	paginator := kafka.NewListClustersV2Paginator(svc, &kafka.ListClustersV2Input{})
+	for paginator.HasMorePages() {
+		page, err := paginator.NextPage(ctx)
+		if err != nil {
+			return nil, err
+		}
+
+		for i := range page.ClusterInfoList {
+			cluster := &page.ClusterInfoList[i]
+			resources = append(resources, &MSKCluster{
+				svc:         svc,
+				ARN:         cluster.ClusterArn,
+				Name:        cluster.ClusterName,
+				ClusterType: string(cluster.ClusterType),
+				State:       string(cluster.State),
+				Tags:        cluster.Tags,
+			})
+		}
 	}
 
 	return resources, nil
 }
 
 type MSKCluster struct {
-	svc  *kafka.Kafka
-	arn  string
-	name string
-	tags map[string]*string
+	svc         MSKAPI
+	ARN         *string           `description:"The ARN of the cluster"`
+	Name        *string           `description:"The name of the cluster"`
+	ClusterType string            `description:"The type of the cluster, either PROVISIONED or SERVERLESS"`
+	State       string            `description:"The state of the cluster"`
+	Tags        map[string]string `description:"The tags associated with the cluster"`
 }
 
-func (m *MSKCluster) Remove(_ context.Context) error {
-	params := &kafka.DeleteClusterInput{
-		ClusterArn: &m.arn,
-	}
-
-	_, err := m.svc.DeleteCluster(params)
-	if err != nil {
-		return err
-	}
-	return nil
+func (r *MSKCluster) Remove(ctx context.Context) error {
+	_, err := r.svc.DeleteCluster(ctx, &kafka.DeleteClusterInput{
+		ClusterArn: r.ARN,
+	})
+	return err
 }
 
-func (m *MSKCluster) String() string {
-	return m.arn
+func (r *MSKCluster) Properties() types.Properties {
+	return types.NewPropertiesFromStruct(r)
 }
 
-func (m *MSKCluster) Properties() types.Properties {
-	properties := types.NewProperties()
-	for tagKey, tagValue := range m.tags {
-		properties.SetTag(aws.String(tagKey), tagValue)
-	}
-	properties.Set("ARN", m.arn)
-	properties.Set("Name", m.name)
-
-	return properties
+func (r *MSKCluster) String() string {
+	return *r.ARN
 }
