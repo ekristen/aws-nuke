@@ -150,6 +150,7 @@ nav:
     - App Config Deployment Strategy: resources/app-config-deployment-strategy.md
     - App Config Environment: resources/app-config-environment.md
     - App Config Hosted Configuration Version: resources/app-config-hosted-configuration-version.md
+    - App Integrations Event Integration: resources/app-integrations-event-integration.md
     - App Mesh Gateway Route: resources/app-mesh-gateway-route.md
     - App Mesh Mesh: resources/app-mesh-mesh.md
     - App Mesh Route: resources/app-mesh-route.md
@@ -283,6 +284,10 @@ nav:
     - Config Service Configuration Recorder: resources/config-service-configuration-recorder.md
     - Config Service Conformance Pack: resources/config-service-conformance-pack.md
     - Config Service Delivery Channel: resources/config-service-delivery-channel.md
+    - Connect Campaigns V2 Instance Config: resources/connect-campaigns-v2-instance-config.md
+    - Connect Cases Domain: resources/connect-cases-domain.md
+    - Connect Instance: resources/connect-instance.md
+    - Customer Profiles Domain: resources/customer-profiles-domain.md
     - Data Pipeline Pipeline: resources/data-pipeline-pipeline.md
     - Database Migration Service Certificate: resources/database-migration-service-certificate.md
     - Database Migration Service Endpoint: resources/database-migration-service-endpoint.md
@@ -569,6 +574,8 @@ nav:
     - Q Business Plugin: resources/q-business-plugin.md
     - Q Business Retriever: resources/q-business-retriever.md
     - Q Business Web Experience: resources/q-business-web-experience.md
+    - Q Connect Assistant: resources/q-connect-assistant.md
+    - Q Connect Knowledge Base: resources/q-connect-knowledge-base.md
     - Qldb Ledger: resources/qldb-ledger.md
     - Quick Sight Subscription: resources/quick-sight-subscription.md
     - Quick Sight User: resources/quick-sight-user.md
