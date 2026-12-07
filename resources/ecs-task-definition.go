@@ -38,12 +38,32 @@ func init() {
 	})
 }
 
-type ECSTaskDefinitionLister struct{}
+// ECSTaskDefinitionClient is the subset of the ECS API used by ECSTaskDefinition.
+type ECSTaskDefinitionClient interface {
+	ListTaskDefinitions(ctx context.Context, params *ecs.ListTaskDefinitionsInput,
+		optFns ...func(*ecs.Options)) (*ecs.ListTaskDefinitionsOutput, error)
+	DescribeTaskDefinition(ctx context.Context, params *ecs.DescribeTaskDefinitionInput,
+		optFns ...func(*ecs.Options)) (*ecs.DescribeTaskDefinitionOutput, error)
+	DeregisterTaskDefinition(ctx context.Context, params *ecs.DeregisterTaskDefinitionInput,
+		optFns ...func(*ecs.Options)) (*ecs.DeregisterTaskDefinitionOutput, error)
+	DeleteTaskDefinitions(ctx context.Context, params *ecs.DeleteTaskDefinitionsInput,
+		optFns ...func(*ecs.Options)) (*ecs.DeleteTaskDefinitionsOutput, error)
+}
+
+type ECSTaskDefinitionLister struct {
+	mockSvc ECSTaskDefinitionClient
+}
 
 func (l *ECSTaskDefinitionLister) List(ctx context.Context, o interface{}) ([]resource.Resource, error) {
 	opts := o.(*nuke.ListerOpts)
 
-	svc := ecs.NewFromConfig(*opts.Config)
+	var svc ECSTaskDefinitionClient
+	if l.mockSvc != nil {
+		svc = l.mockSvc
+	} else {
+		svc = ecs.NewFromConfig(*opts.Config)
+	}
+
 	resources := make([]resource.Resource, 0)
 
 	statuses := []ecstypes.TaskDefinitionStatus{
@@ -77,6 +97,8 @@ func (l *ECSTaskDefinitionLister) List(ctx context.Context, o interface{}) ([]re
 
 				details, err := svc.DescribeTaskDefinition(ctx, &ecs.DescribeTaskDefinitionInput{
 					TaskDefinition: ptr.String(taskDefinitionARN),
+					// Tags are only returned when explicitly requested.
+					Include: []ecstypes.TaskDefinitionField{ecstypes.TaskDefinitionFieldTags},
 				})
 				if err != nil {
 					opts.Logger.Error("unable to describe task definition", "error", err)
@@ -88,6 +110,7 @@ func (l *ECSTaskDefinitionLister) List(ctx context.Context, o interface{}) ([]re
 					arn:    ptr.String(taskDefinitionARN),
 					Name:   details.TaskDefinition.Family,
 					Status: ptr.String(string(details.TaskDefinition.Status)),
+					Tags:   details.Tags,
 				})
 			}
 
@@ -103,10 +126,11 @@ func (l *ECSTaskDefinitionLister) List(ctx context.Context, o interface{}) ([]re
 }
 
 type ECSTaskDefinition struct {
-	svc    *ecs.Client
+	svc    ECSTaskDefinitionClient
 	arn    *string
 	Name   *string
 	Status *string
+	Tags   []ecstypes.Tag `description:"The tags associated with the task definition"`
 }
 
 func (r *ECSTaskDefinition) Filter() error {
