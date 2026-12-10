@@ -78,6 +78,8 @@ github.com/aws/aws-sdk-go-v2/service/qbusiness v1.34.8 h1:fMFheeWMyC7aGeTIz+GJAa
 github.com/aws/aws-sdk-go-v2/service/qbusiness v1.34.8/go.mod h1:S8/FKYPSm2WEEGMs5gmbrOrULz0zvJ1CYkf2UEnYzYw=
 github.com/aws/aws-sdk-go-v2/service/ram v1.34.19 h1:KgzHjJvrAw5RQ5tXEyUX1B9zcPuWiCs7h/aT0Q6XYTE=
 github.com/aws/aws-sdk-go-v2/service/ram v1.34.19/go.mod h1:wHbYtm0qUAphMlG61fmCj0qJyVFgYJaHyYcI1sxvLxI=
+github.com/aws/aws-sdk-go-v2/service/redshiftserverless v1.44.0 h1:Qg77X444qRkk1M9Sw6QPsfc6HHR5TMY6n91sJJZSqcM=
+github.com/aws/aws-sdk-go-v2/service/redshiftserverless v1.44.0/go.mod h1:6lB10slyCeJ3g6hD04Eq8EEyU4xIo4J05LNT2Ar2jfc=
 github.com/aws/aws-sdk-go-v2/service/route53profiles v1.4.17 h1:x19QmT0wHVz5v48OqvGY1B18Pdw3Z1XHsc/+eLWRUQ8=
 github.com/aws/aws-sdk-go-v2/service/route53profiles v1.4.17/go.mod h1:Fw3q+gxXdlWm/chYEtIbeILj3bqObPLm7fbn/bPUXaE=
 github.com/aws/aws-sdk-go-v2/service/route53resolver v1.41.5 h1:JJipBAyXEcBqwCwgz3nLxGRHC+IlS8EcQd8edjnsp0w=
