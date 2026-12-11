@@ -641,6 +641,8 @@ nav:
     - Sage Maker Domain: resources/sage-maker-domain.md
     - Sage Maker Endpoint Config: resources/sage-maker-endpoint-config.md
     - Sage Maker Endpoint: resources/sage-maker-endpoint.md
+    - Sage Maker Mlflow App: resources/sage-maker-mlflow-app.md
+    - Sage Maker Mlflow Tracking Server: resources/sage-maker-mlflow-tracking-server.md
     - Sage Maker Model: resources/sage-maker-model.md
     - Sage Maker Notebook Instance Lifecycle Config: resources/sage-maker-notebook-instance-lifecycle-config.md
     - Sage Maker Notebook Instance State: resources/sage-maker-notebook-instance-state.md
