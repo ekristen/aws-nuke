@@ -1,0 +1,5 @@
+node_modules/
+dist/
+resources/bin/
+data/settings.json
+*.log

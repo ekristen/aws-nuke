@@ -1,0 +1,196 @@
+{
+  "source": "aws-nuke resource registrations (DependsOn)",
+  "types": 48,
+  "dependsOn": {
+    "AppConfigApplication": [
+      "AppConfigConfigurationProfile",
+      "AppConfigEnvironment"
+    ],
+    "AppConfigConfigurationProfile": [
+      "AppConfigHostedConfigurationVersion"
+    ],
+    "BedrockAgentAlias": [
+      "BedrockAgent"
+    ],
+    "BedrockAgentCoreAgentRuntime": [
+      "BedrockAgentCoreHarness"
+    ],
+    "BedrockAgentCoreRegistry": [
+      "BedrockAgentCoreHarness",
+      "BedrockAgentCoreRegistryRecord"
+    ],
+    "BedrockAgentCoreWorkloadIdentity": [
+      "BedrockAgentCoreAgentRuntime",
+      "BedrockAgentCoreGateway",
+      "BedrockAgentCoreHarness",
+      "BedrockAgentCoreRegistry"
+    ],
+    "BedrockKnowledgeBase": [
+      "BedrockDataSource"
+    ],
+    "CloudFrontDistribution": [
+      "CloudFrontDistributionDeployment"
+    ],
+    "CloudWatchLogsLogGroup": [
+      "// Reason: Lambda functions can recreate log groups due to invocations",
+      "// Reason: flow logs",
+      "EC2VPC",
+      "automatic container provisioning",
+      "etc.",
+      "if log group is cleaned before vpc",
+      "vpc can write more flow logs\n\t\t\tLambdaFunctionResource"
+    ],
+    "CodeBuildReportGroup": [
+      "CodeBuildReport"
+    ],
+    "CognitoUserPool": [
+      "CognitoIdentityPool",
+      "CognitoUserPoolClient",
+      "CognitoUserPoolDomain"
+    ],
+    "DAXCluster": [
+      "DAXParameterGroup",
+      "DAXSubnetGroup"
+    ],
+    "DocDBCluster": [
+      "DocDBInstance"
+    ],
+    "DynamoDBTable": [
+      "DynamoDBTableItem"
+    ],
+    "EC2ClientVpnEndpoint": [
+      "EC2ClientVpnEndpointAttachment"
+    ],
+    "EC2RouteTable": [
+      "EC2Subnet"
+    ],
+    "EC2SecurityGroup": [
+      "EC2DefaultSecurityGroupRule",
+      "ELBv2"
+    ],
+    "EC2Subnet": [
+      "EC2NetworkInterface"
+    ],
+    "EC2TGW": [
+      "EC2TGWAttachment"
+    ],
+    "EC2VPC": [
+      "EC2DHCPOption",
+      "EC2EgressOnlyInternetGateway",
+      "EC2InternetGatewayAttachment",
+      "EC2NetworkACL",
+      "EC2NetworkInterface",
+      "EC2RouteTable",
+      "EC2Subnet",
+      "EC2VPCEndpoint",
+      "EC2VPCPeeringConnection",
+      "EC2VPNGateway"
+    ],
+    "EC2VPCEndpoint": [
+      "EC2VPCEndpointConnection",
+      "EC2VPCEndpointServiceConfiguration"
+    ],
+    "EC2VPNGateway": [
+      "EC2VPNGatewayAttachment"
+    ],
+    "EC2VerifiedAccessGroup": [
+      "EC2VerifiedAccessEndpoint"
+    ],
+    "EC2VerifiedAccessInstance": [
+      "EC2VerifiedAccessEndpoint",
+      "EC2VerifiedAccessGroup"
+    ],
+    "ECRPublicRepository": [
+      "EC2VPNGatewayAttachment"
+    ],
+    "ELBv2TargetGroup": [
+      "ELBv2"
+    ],
+    "EMRServerlessApplication": [
+      "EMRServerlessJobRun"
+    ],
+    "ElasticacheCacheCluster": [
+      "ElasticacheCacheParameterGroup",
+      "ElasticacheReplicationGroup",
+      "ElasticacheSubnetGroup"
+    ],
+    "FISExperimentTemplate": [
+      "FISExperiment",
+      "FISTargetAccountConfiguration"
+    ],
+    "IAMGroup": [
+      "IAMGroupPolicy",
+      "IAMUserGroupAttachment"
+    ],
+    "IAMPolicy": [
+      "IAMGroupPolicyAttachment",
+      "IAMRolePolicyAttachment",
+      "IAMUserPolicyAttachment"
+    ],
+    "IAMRole": [
+      "IAMRolePolicyAttachment"
+    ],
+    "IAMUser": [
+      "IAMUserAccessKey",
+      "IAMUserGroupAttachment",
+      "IAMUserHTTPSGitCredential",
+      "IAMUserPolicyAttachment",
+      "IAMVirtualMFADevice"
+    ],
+    "IoTSiteWiseAssetModel": [
+      "IoTSiteWiseAsset"
+    ],
+    "IoTSiteWisePortal": [
+      "IoTSiteWiseAccessPolicy",
+      "IoTSiteWiseProject"
+    ],
+    "IoTSiteWiseProject": [
+      "IoTSiteWiseAccessPolicy",
+      "IoTSiteWiseDashboard"
+    ],
+    "IoTTwinMakerWorkspace": [
+      "IoTTwinMakerComponentType",
+      "IoTTwinMakerEntity",
+      "IoTTwinMakerScene",
+      "IoTTwinMakerSyncJob"
+    ],
+    "KMSKey": [
+      "KMSAlias"
+    ],
+    "NeptuneCluster": [
+      "NeptuneInstance"
+    ],
+    "NetworkFirewall": [
+      "NetworkFirewallLoggingConfiguration"
+    ],
+    "QBusinessApplication": [
+      "QBusinessDataSource",
+      "QBusinessIndex",
+      "QBusinessPlugin",
+      "QBusinessRetriever",
+      "QBusinessWebExperience"
+    ],
+    "QBusinessIndex": [
+      "QBusinessDataSource"
+    ],
+    "S3Bucket": [
+      "S3Object"
+    ],
+    "S3FilesFileSystem": [
+      "S3FilesAccessPoint",
+      "S3FilesMountTarget"
+    ],
+    "S3TablesBucket": [
+      "S3TablesNamespace"
+    ],
+    "S3TablesNamespace": [
+      "S3TablesTable"
+    ],
+    "S3VectorsBucket": [
+      "S3VectorsIndex"
+    ],
+    "S3VectorsIndex": [
+      "S3VectorsVector"
+    ]
+  }
+}

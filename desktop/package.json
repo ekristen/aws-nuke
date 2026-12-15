@@ -1,0 +1,30 @@
+{
+  "name": "material-aws-nuke",
+  "productName": "Material AWS Nuke",
+  "version": "0.1.0",
+  "description": "Desktop and web interface for aws-nuke with guided AWS sign-in, dry runs, confirmations and a live view of every deletion.",
+  "license": "MIT",
+  "main": "src/main/main.js",
+  "scripts": {
+    "start": "electron .",
+    "web": "node src/server/web.js",
+    "test": "node --test test/*.test.js",
+    "deps": "node scripts/extract-dependencies.mjs",
+    "dist": "electron-builder --publish never"
+  },
+  "engines": { "node": ">=20" },
+  "devDependencies": {
+    "electron": "^33.2.0",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "io.github.dingdingprojects.materialawsnuke",
+    "productName": "Material AWS Nuke",
+    "directories": { "output": "dist" },
+    "files": ["src/**", "data/**", "package.json"],
+    "extraResources": [{ "from": "resources/bin", "to": "bin", "filter": ["**/*"] }],
+    "win": { "target": ["portable", "nsis"], "artifactName": "Material-AWS-Nuke-${version}-${os}-${arch}.${ext}" },
+    "mac": { "target": ["dmg", "zip"], "category": "public.app-category.developer-tools" },
+    "linux": { "target": ["AppImage", "tar.gz"], "category": "Development" }
+  }
+}
