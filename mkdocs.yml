@@ -105,6 +105,7 @@ nav:
     - Resources: resources.md
     - Releases: releases.md
     - Testing: testing.md
+    - Desktop App Extensions: extensions.md
   - Resources:
     - Overview: resources/overview.md
     - ACM Certificate: resources/acm-certificate.md

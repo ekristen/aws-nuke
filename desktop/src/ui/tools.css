@@ -1,0 +1,102 @@
+/* Tools: path drop helper, folder choice, Base64 toolkit, presets and the job queue. */
+
+/* The window-wide wording-file overlay steps aside while a path helper takes the drop. */
+html.pathdrop-over body::after { display: none; }
+
+/* ---------- Path box and drop helper ---------- */
+.tl-pathbox { display: flex; flex-direction: column; gap: 6px; min-width: 0; width: 100%; }
+.tl-pathrow { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.tl-pathrow .tl-pathin { flex: 1; min-width: 160px; font-family: var(--mono, ui-monospace, Menlo, Consolas, monospace); font-size: 13px; }
+.tl-drop { display: inline-flex; align-items: center; gap: 6px; padding: 8px 12px; min-height: 40px; border-radius: 12px; border: 2px dashed var(--outline); color: var(--onv); font-size: 12.5px; white-space: nowrap; transition: border-color .2s, background .2s, transform .2s; }
+.tl-drop[data-state="over"] { border-color: var(--tox, var(--acc)); background: color-mix(in srgb, var(--tox, var(--acc)) 14%, transparent); color: var(--on); transform: scale(1.04); }
+.tl-drop[data-state="good"] { border-style: solid; border-color: var(--ok); color: var(--ok); }
+.tl-drop[data-state="bad"] { border-style: solid; border-color: var(--err); color: var(--err); animation: tl-shake .35s; }
+.tl-pathstatus { font-size: 12.5px; min-height: 1.2em; overflow-wrap: anywhere; }
+@keyframes tl-shake { 25% { transform: translateX(-3px); } 75% { transform: translateX(3px); } }
+
+/* ---------- Folder and file browser ---------- */
+.tl-modal.wide { width: min(980px, 100%); }
+.tl-actions { gap: 8px; margin-top: 14px; flex-wrap: wrap; }
+.tl-crumbs { font-size: 12.5px; overflow-wrap: anywhere; color: var(--onv); }
+.tl-fslist { display: flex; flex-direction: column; gap: 2px; max-height: 46vh; overflow: auto; padding: 4px; border-radius: 14px; background: var(--s3); }
+.tl-fsrow { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border: 0; border-radius: 10px; background: transparent; color: var(--on); font: inherit; text-align: left; cursor: pointer; }
+.tl-fsrow:hover, .tl-fsrow:focus-visible { background: color-mix(in srgb, var(--acc) 14%, transparent); }
+.tl-fsrow:focus-visible, .tl-target:focus-visible, .tl-qpill:focus-visible { outline: 3px solid var(--acc); outline-offset: 2px; }
+.tl-fsrow.dir { font-weight: 600; }
+
+/* ---------- Folder rows in Settings ---------- */
+.tl-folder { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.tl-fpath { overflow-wrap: anywhere; }
+.tl-lamps { min-width: 0; flex: none; }
+.tl-fbtns { gap: 8px; flex-wrap: wrap; }
+.tl-note { align-items: center; flex-wrap: wrap; }
+.tl-plan { min-height: 3em; }
+.tl-flash { animation: tl-flash 1.4s ease-out; border-radius: 12px; }
+@keyframes tl-flash { from { box-shadow: 0 0 0 3px var(--acc); } to { box-shadow: 0 0 0 0 transparent; } }
+
+/* ---------- Diff preview for the external editor ---------- */
+.tl-diff { max-height: 50vh; overflow: auto; margin: 0; padding: 10px; border-radius: 12px; background: var(--s3); font: 12.5px/1.45 var(--mono, ui-monospace, Menlo, Consolas, monospace); white-space: pre-wrap; }
+.tl-diff .add { color: var(--ok); background: color-mix(in srgb, var(--ok) 12%, transparent); }
+.tl-diff .del { color: var(--err); background: color-mix(in srgb, var(--err) 12%, transparent); text-decoration: line-through; }
+.tl-diff .ctx { color: var(--onv); }
+
+/* ---------- Presets ---------- */
+.tl-blank { display: flex; flex-direction: column; gap: 10px; }
+.tl-preset { cursor: default; }
+.tl-preset .btn { margin-top: auto; }
+.tl-sets summary { cursor: pointer; font-size: 12.5px; color: var(--onv); }
+.tl-sets ul { margin: 6px 0 0; padding-left: 18px; font-size: 12.5px; }
+
+/* ---------- Progress ring, inline badges and the queue ---------- */
+.tl-ring { --p: 0; position: relative; display: inline-block; width: 22px; height: 22px; flex: none; border-radius: 50%; background: conic-gradient(var(--acc) calc(var(--p) * 1%), color-mix(in srgb, var(--acc) 18%, transparent) 0); }
+.tl-ring i { position: absolute; inset: 4px; border-radius: 50%; background: var(--bg, #111); }
+.tl-ring.spin { animation: tl-spin 1.1s linear infinite; }
+@keyframes tl-spin { to { transform: rotate(360deg); } }
+.tl-jobbadge { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; width: 100%; }
+.tl-jobline { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 12.5px; padding: 6px 10px; border-radius: 12px; background: var(--s3); }
+.tl-jobline.paused { border-left: 3px solid var(--warn); }
+.tl-pct { font: 700 13px var(--mono, ui-monospace, monospace); min-width: 3.5ch; }
+.tl-qlist { display: flex; flex-direction: column; gap: 6px; }
+.tl-qlist h3 { margin: 12px 0 2px; font-size: 13px; text-transform: uppercase; letter-spacing: .08em; color: var(--onv); }
+.tl-qrow { display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-radius: 14px; background: var(--s3); flex-wrap: wrap; }
+.tl-qrow[draggable="true"] { cursor: grab; }
+.tl-qrow.failed { border-left: 3px solid var(--err); }
+.tl-qrow.paused { border-left: 3px solid var(--warn); }
+.tl-qrow.running { border-left: 3px solid var(--acc); }
+.tl-qrow .tl-up svg { transform: rotate(180deg); }
+.tl-qpill { position: fixed; right: 18px; bottom: 18px; z-index: 55; display: inline-flex; align-items: center; gap: 8px; padding: 10px 16px; border: 1px solid var(--edge); border-radius: 999px; background: var(--s3); backdrop-filter: blur(10px); color: var(--on); font: inherit; cursor: pointer; box-shadow: 0 8px 24px var(--glow, rgba(0,0,0,.3)); }
+.tl-qpill b { min-width: 1.6em; padding: 1px 6px; border-radius: 999px; background: var(--acc); color: var(--on-acc, #000); text-align: center; }
+.tl-qpill[hidden] { display: none; }
+
+/* ---------- Base64 toolkit ---------- */
+.tl-ops { display: flex; flex-wrap: wrap; gap: 18px; align-items: flex-start; margin: 8px 0 14px; }
+.tl-io { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.tl-io textarea { width: 100%; min-height: 180px; resize: vertical; font: 13px/1.45 var(--mono, ui-monospace, Menlo, Consolas, monospace); }
+.tl-msg { margin-top: 8px; font-size: 13px; min-height: 1.3em; overflow-wrap: anywhere; }
+.tl-sizes { gap: 10px; margin-top: 10px; flex-wrap: wrap; }
+.tl-s7 .digits { font-size: 17px; }
+.tl-acts { gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+.tl-prevcard:has(.tl-preview:empty) { display: none; }
+.tl-img { max-width: 100%; max-height: 360px; border-radius: 12px; background: repeating-conic-gradient(#8882 0 25%, transparent 0 50%) 0 0 / 16px 16px; }
+.tl-hex { max-height: 320px; overflow: auto; margin: 6px 0 0; padding: 10px; border-radius: 12px; background: var(--s3); font: 12px/1.4 var(--mono, ui-monospace, Menlo, Consolas, monospace); }
+.tl-targets { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 10px 0; }
+.tl-target { cursor: pointer; justify-content: flex-start; }
+.tl-files { display: flex; flex-direction: column; gap: 6px; }
+.tl-filerow { display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-radius: 14px; background: var(--s3); flex-wrap: wrap; }
+.tl-filerow.failed { border-left: 3px solid var(--err); }
+.tl-filerow.done { border-left: 3px solid var(--ok); }
+.tl-filerow .grow { min-width: 0; overflow-wrap: anywhere; }
+
+/* ---------- Light theme, narrow windows and reduced motion ---------- */
+:root.light .tl-ring i { background: var(--bg, #fff); }
+:root.light .tl-qpill { background: rgba(255,255,255,.85); }
+@media (max-width: 760px) {
+  .tl-io, .tl-targets { grid-template-columns: 1fr; }
+  .tl-pathrow { flex-wrap: wrap; }
+  .tl-pathrow .tl-pathin { flex-basis: 100%; }
+  .tl-qpill { right: 10px; bottom: 10px; }
+}
+:root.calm-motion .tl-ring.spin, :root.calm-motion .tl-drop, :root.calm-motion .tl-flash { animation: none !important; transition: none !important; transform: none !important; }
+@media (prefers-reduced-motion: reduce) {
+  .tl-ring.spin, .tl-drop, .tl-flash { animation: none !important; transition: none !important; transform: none !important; }
+}

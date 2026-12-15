@@ -1,0 +1,12 @@
+{
+  "manifestVersion": 1,
+  "id": "tag-checker",
+  "name": "Tag checker",
+  "version": "1.0.0",
+  "description": "Checks a cleanup config for missing safety nets: no account blocklist, no keep rules based on tags, every region selected, or accounts without any keep rules.",
+  "author": "Material AWS Nuke",
+  "entry": { "command": "node", "args": ["main.js"] },
+  "hooks": ["config.lint"],
+  "permissions": ["read-config"],
+  "timeoutMs": 5000
+}

@@ -1,0 +1,167 @@
+{
+  "repository": "https://github.com/Ding-Ding-Projects/material-aws-nuke",
+  "generatedFrom": "90fd98d9dd498182dd1a58d3b757edbd1110b6f8",
+  "versions": [
+    {
+      "version": "Unreleased",
+      "tag": null,
+      "date": null,
+      "entries": [
+        {
+          "sha": "90fd98d9dd498182dd1a58d3b757edbd1110b6f8",
+          "date": "2026-12-15T16:31:39+00:00",
+          "category": "Documentation",
+          "scope": "design",
+          "text": "add sound and voice, focus modes and personal touches boards"
+        },
+        {
+          "sha": "5f7e0cf4bf099869222d6832593d5589a3719dcc",
+          "date": "2026-12-15T16:29:55+00:00",
+          "category": "Added",
+          "scope": "desktop",
+          "text": "add personal wording, sounds, narrator, focus modes, school mode and dim sum surprise"
+        },
+        {
+          "sha": "6db68dc5cf3597b3afe6df4e38f3743def4a75e6",
+          "date": "2026-12-15T16:22:43+00:00",
+          "category": "Fixed",
+          "scope": "site",
+          "text": "tidy layout found in the screenshot pass"
+        },
+        {
+          "sha": "54e63cab7753c085af2db6fb91cfb4c89c4f2cee",
+          "date": "2026-12-15T16:19:24+00:00",
+          "category": "Added",
+          "scope": "site",
+          "text": "add the project website with control room pages"
+        }
+      ]
+    },
+    {
+      "version": "0.1.0-build.9",
+      "tag": "desktop-v0.1.0-build.9",
+      "date": "2026-12-15T16:28:11Z",
+      "entries": [
+        {
+          "sha": "25377be5085d457f5fc3ca41ee594e644fef3679",
+          "date": "2026-12-15T16:15:40+00:00",
+          "category": "Added",
+          "scope": "desktop",
+          "text": "add search with regex builder to every config studio list"
+        }
+      ]
+    },
+    {
+      "version": "0.1.0-build.8",
+      "tag": "desktop-v0.1.0-build.8",
+      "date": "2026-12-15T16:25:09Z",
+      "entries": [
+        {
+          "sha": "695bb58049aaa84e5c7784ee88e63a8087e7917b",
+          "date": "2026-12-15T16:13:18+00:00",
+          "category": "Build and release",
+          "scope": "desktop",
+          "text": "release Windows and Linux without waiting for macOS"
+        },
+        {
+          "sha": "b18ead5643c3d60977a8e81b1e8cda5f22cc1eef",
+          "date": "2026-12-15T16:13:00+00:00",
+          "category": "Design",
+          "scope": "",
+          "text": "add status console to every board and redraw settings as panels"
+        },
+        {
+          "sha": "36a7af9c18acea99a53ed5d5b0836c93e5441c21",
+          "date": "2026-12-15T16:12:11+00:00",
+          "category": "Changed",
+          "scope": "desktop",
+          "text": "rename settings group identifiers"
+        },
+        {
+          "sha": "4b7d935194fbea2df7e85d2ac4492c4fb769e3eb",
+          "date": "2026-12-15T16:11:49+00:00",
+          "category": "Added",
+          "scope": "desktop",
+          "text": "split Settings into eight searchable panels"
+        },
+        {
+          "sha": "63d1da616dd4ab2a291b08d486d5a30eac80f6fd",
+          "date": "2026-12-15T16:10:56+00:00",
+          "category": "Added",
+          "scope": "desktop",
+          "text": "add a status console and hardware panels to every screen"
+        },
+        {
+          "sha": "f36339afbf170471165a4c887a9ec5dec651d6ec",
+          "date": "2026-12-15T16:09:18+00:00",
+          "category": "Build and release",
+          "scope": "desktop",
+          "text": "release the platforms that built when macOS is slow"
+        },
+        {
+          "sha": "63edab78042ea918f4dc7fb23cf730862ce01905",
+          "date": "2026-12-15T16:08:58+00:00",
+          "category": "Added",
+          "scope": "desktop",
+          "text": "add tabs, command palette, regex search, tour and setup wizard"
+        },
+        {
+          "sha": "c3f45a73ca329b11afcd004097e645f3925c265d",
+          "date": "2026-12-15T16:08:29+00:00",
+          "category": "Design",
+          "scope": "",
+          "text": "apply control room controls to every board"
+        },
+        {
+          "sha": "e138671d051473a89983cd8c432eae3e08d5d74b",
+          "date": "2026-12-15T16:03:51+00:00",
+          "category": "Design",
+          "scope": "",
+          "text": "add shell, search, control room and first-run boards"
+        },
+        {
+          "sha": "1241d40a9fefdeaee82561d21c0d5e1718eed2d8",
+          "date": "2026-12-15T15:49:01+00:00",
+          "category": "Build and release",
+          "scope": "desktop",
+          "text": "test, package and release the desktop app from main"
+        },
+        {
+          "sha": "11617623c0fd50950b550780e0dd28269710cab2",
+          "date": "2026-12-15T15:32:50+00:00",
+          "category": "Added",
+          "scope": "desktop",
+          "text": "keep the user on the battlefield during a real run"
+        },
+        {
+          "sha": "ba297870e54a633042ed0cc6782f068505bd1ac2",
+          "date": "2026-12-15T15:32:50+00:00",
+          "category": "Added",
+          "scope": "desktop",
+          "text": "group every resource type by AWS service"
+        },
+        {
+          "sha": "3eba7722f77eadbe38d2daca36737b0f4cefe67e",
+          "date": "2026-12-15T15:29:01+00:00",
+          "category": "Documentation",
+          "scope": "design",
+          "text": "add control and config studio boards"
+        },
+        {
+          "sha": "46bb7f3177ee4c00a0b6b744cb6e11f8ef695cd0",
+          "date": "2026-12-15T15:29:01+00:00",
+          "category": "Added",
+          "scope": "desktop",
+          "text": "add desktop and web app for running aws-nuke with guided controls"
+        },
+        {
+          "sha": "8e22ef0fc6c09c53de3a50c8f38505c4a9b450c9",
+          "date": "2026-12-15T15:06:44+00:00",
+          "category": "Documentation",
+          "scope": "design",
+          "text": "add design boards for the desktop app, servers and deployment app"
+        }
+      ]
+    }
+  ]
+}
