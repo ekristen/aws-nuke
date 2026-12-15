@@ -379,6 +379,10 @@ nav:
     - Emr Security Configuration: resources/emr-security-configuration.md
     - Emr Serverless Application: resources/emr-serverless-application.md
     - Emr Serverless Job Run: resources/emr-serverless-job-run.md
+    - Entity Resolution Id Mapping Workflow: resources/entity-resolution-id-mapping-workflow.md
+    - Entity Resolution Id Namespace: resources/entity-resolution-id-namespace.md
+    - Entity Resolution Matching Workflow: resources/entity-resolution-matching-workflow.md
+    - Entity Resolution Schema Mapping: resources/entity-resolution-schema-mapping.md
     - Es Domain: resources/es-domain.md
     - Firehose Delivery Stream: resources/firehose-delivery-stream.md
     - Fis Experiment Template: resources/fis-experiment-template.md
@@ -641,6 +645,8 @@ nav:
     - Sage Maker Domain: resources/sage-maker-domain.md
     - Sage Maker Endpoint Config: resources/sage-maker-endpoint-config.md
     - Sage Maker Endpoint: resources/sage-maker-endpoint.md
+    - Sage Maker Mlflow App: resources/sage-maker-mlflow-app.md
+    - Sage Maker Mlflow Tracking Server: resources/sage-maker-mlflow-tracking-server.md
     - Sage Maker Model: resources/sage-maker-model.md
     - Sage Maker Notebook Instance Lifecycle Config: resources/sage-maker-notebook-instance-lifecycle-config.md
     - Sage Maker Notebook Instance State: resources/sage-maker-notebook-instance-state.md
