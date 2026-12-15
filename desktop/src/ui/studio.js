@@ -260,12 +260,28 @@
       const close = modal('Quick starts', h('div.tgrid', TEMPLATES.map(([icon, name, text, fn]) => h('button.tcard', { type: 'button', onclick: (e) => { fn(m, activeAcct(), id); close(); commit(); burst(e.currentTarget); toast(`${name}: added.`); } }, h('div.ticon', ic(icon, 26)), h('b', name), h('span.muted', text)))), [btn('Close', () => close(), 'text')]);
     };
 
+    // Replaces the whole model (a preset or a change saved in the external editor); Undo takes it back.
+    const replaceModel = (nm, msg) => {
+      ST.undo.push(JSON.stringify(m)); ST.redo = [];
+      const keep = { cloud: m.cloud, runOptions: m.runOptions };
+      for (const k of Object.keys(m)) delete m[k];
+      Object.assign(m, nm);
+      if (!m.cloud && keep.cloud) m.cloud = keep.cloud;
+      if (!m.runOptions) m.runOptions = keep.runOptions;
+      if (!m.accounts[id.accountId]) m.accounts[id.accountId] = { filters: {} };
+      ST.lastState = JSON.stringify(m);
+      if (blank) blank.remove();
+      drawTab(); refresh();
+      if (msg) toast(msg);
+    };
+    const blank = window.Tools ? window.Tools.studioBlank({ m, accountId: id.accountId, apply: replaceModel }) : null;
     const saveBtn = btn('Save', save, '', 'check');
     const header = h('section.card.studiohead',
       h('div.shead', health, h('div.grow', impact), dirty),
-      h('div.toolbar',
+      h('div.toolbar', { 'data-info': 'studio.toolbar' },
         btn('Undo', undo, 'tonal small', 'reset'), btn('Redo', redo, 'tonal small'),
         btn('Quick starts', templates, 'tonal small', 'bolt'), btn('Import', importYaml, 'tonal small', 'down'), btn('Export YAML', exportYaml, 'tonal small', 'doc'),
+        window.Tools ? window.Tools.editorButton(() => lastYaml, replaceModel) : null,
         h('span.grow'), saveBtn));
 
     // ----- Tabs -----
@@ -313,33 +329,46 @@
         m.regions = m.regions.includes(code) ? m.regions.filter((r) => r !== code) : [...m.regions, code];
         commit();
       };
-      const groups = h('div.rgroups', REGION_GROUPS.map(([g, list]) => {
+      const ALL_REGIONS = REGION_GROUPS.flatMap(([g, list]) => list.map(([code, name]) => `${code} ${name} ${g}`));
+      const groups = h('div.rgroups');
+      const rq = window.UI.searchx({ placeholder: 'Search regions by code, city or area', sample: () => ALL_REGIONS.slice(0, 10), onchange: () => { ST.regQ = rq.value(); drawGroups(); }, count: () => [ALL_REGIONS.filter((x) => rq.test(x)).length, ALL_REGIONS.length] });
+      if (ST.regQ) rq.input.value = ST.regQ;
+      const drawGroups = () => { map.querySelectorAll('.rdot').forEach((d) => d.classList.toggle('search-hidden', !!rq.value() && !rq.test(d.getAttribute('aria-label')))); groups.replaceChildren(...REGION_GROUPS.map(([g, full]) => {
+        const list = rq.value() ? full.filter(([code, name]) => rq.test(`${code} ${name} ${g}`)) : full;
+        if (!list.length) return null;
         const codes = list.map((r) => r[0]);
         const n = codes.filter((c) => all || sel.has(c)).length;
         return h('div.rgroup', h('div.rghead', h('b', g), h('span.muted', `${n}/${codes.length}`), h('button.btn.text.small', { onclick: () => { if (m.regions.includes('all')) m.regions = ['global']; const allOn = codes.every((c) => m.regions.includes(c)); m.regions = allOn ? m.regions.filter((r) => !codes.includes(r)) : [...new Set([...m.regions, ...codes])]; commit(); } }, n === codes.length ? 'None' : 'All')),
           h('div.chips', list.map(([code, name]) => h('button.chip.rchip' + (all || sel.has(code) ? '.on' : ''), { 'aria-pressed': String(all || sel.has(code)), onclick: () => flipRegion(code) }, h('b', code), h('span', name)))));
-      }));
+      }).filter(Boolean)); };
+      drawGroups();
       const customs = m.regions.filter((r) => r !== 'all' && r !== 'global' && !REGION_GROUPS.some(([, l]) => l.some((x) => x[0] === r)));
       const customIn = h('input', { placeholder: 'Other region name, for example a custom endpoint region', 'aria-label': 'Other region' });
 
       const blockPad = window.UI.keypadEntry('Account ID to protect (12 digits)', 12);
       const targetPad = window.UI.keypadEntry('Account ID to target (12 digits)', 12);
-      return h('div.stack',
-        h('section.card',
+      let acctGrid;
+      let blockWall;
+      const acctSearch = h('div');
+      const blockSearch = h('div');
+      const done = (tree) => { acctSearch.replaceWith(listSearch('acctQ', 'Search target accounts', acctGrid)); blockSearch.replaceWith(listSearch('blockQ', 'Search the blocklist', blockWall)); return tree; };
+      return done(h('div.stack',
+        h('section.card', { 'data-info': 'studio.regions' },
           h('div.cardhead', h('h2', 'Regions'), h('span.count', String(all ? 'All' : m.regions.length)), h('span.grow'),
             window.UI.toggle('Include global (IAM, Route 53, CloudFront and other global services)', all || sel.has('global'), (v) => { if (m.regions.includes('all')) return toast('“All enabled regions” already covers global.'); m.regions = v ? [...new Set([...m.regions, 'global'])] : m.regions.filter((r) => r !== 'global'); commit(); }),
             window.UI.toggle('★ All enabled regions', all, (v) => { m.regions = v ? ['all'] : ['global', 'us-east-1']; commit(); })),
-          map, groups,
+          rq.el, map, groups,
           h('div.row', { style: { marginTop: '12px' } }, field('Other region', customIn), h('div', btn('Add region', () => { const v = customIn.value.trim(); if (!/^[a-z0-9-]+$/.test(v)) return toast('Region names use lowercase letters, numbers and dashes.'); if (m.regions.includes('all')) m.regions = ['global']; if (!m.regions.includes(v)) m.regions.push(v); commit(); }, 'tonal', 'globe'))),
           customs.length ? h('div.chips', customs.map((r) => h('span.chip.on', r, h('button.btn.text.small', { 'aria-label': `Remove ${r}`, onclick: () => { m.regions = m.regions.filter((x) => x !== r); commit(); } }, '×')))) : null),
         h('div.row',
-          h('section.card',
+          h('section.card', { 'data-info': 'studio.targets' },
             h('div.cardhead', h('h2', 'Target accounts'), h('span.count', String(accountIds().length))),
             h('p.muted', 'aws-nuke only runs against accounts listed here. The one you are signed in to is added for you.'),
-            h('div.acctgrid', accountIds().map((a) => {
+            acctSearch,
+            acctGrid = h('div.acctgrid', accountIds().map((a) => {
               const bypass = m.bypassAliasCheckAccounts.includes(a);
               const rules = Object.values(m.accounts[a].filters || {}).reduce((x, l) => x + l.length, 0);
-              return h('div.acctcard' + (a === id.accountId ? '.me' : ''),
+              return h('div.acctcard' + (a === id.accountId ? '.me' : ''), { 'data-q': `${a} ${a === id.accountId ? 'signed in' : ''} ${(m.accounts[a].presets || []).join(' ')} ${bypass ? 'alias check skipped' : ''}` },
                 h('div.acctnum', ic(a === id.accountId ? 'key' : 'box', 18), h('b', a), a === id.accountId ? h('span.pill.ok', 'signed in') : null),
                 h('div.muted.small', `${rules} keep rule${rules === 1 ? '' : 's'} · ${(m.accounts[a].presets || []).length} preset(s)`),
                 guard(window.UI.toggle('Skip the account alias check', bypass, async (v) => {
@@ -363,10 +392,11 @@
               if (!m.accounts[v]) m.accounts[v] = { filters: {} };
               targetPad.clear(); commit();
             }, 'tonal', 'box'))),
-          h('section.card.blockcard',
+          h('section.card.blockcard', { 'data-info': 'studio.blocklist' },
             h('div.cardhead', h('h2', 'Blocklist'), h('span.count', String(m.blocklist.length))),
             h('p.muted', 'aws-nuke refuses to touch any account on this list. Add every production account.'),
-            h('div.shieldwall', m.blocklist.map((b) => h('div.shieldtile', ic('shield', 28), h('b', b), h('button.btn.text.small', { 'aria-label': `Remove ${b} from the blocklist`, onclick: async () => {
+            blockSearch,
+            blockWall = h('div.shieldwall', m.blocklist.map((b) => h('div.shieldtile', { 'data-q': b }, ic('shield', 28), h('b', b), h('button.btn.text.small', { 'aria-label': `Remove ${b} from the blocklist`, onclick: async () => {
               if (m.blocklist.length === 1) return toast('aws-nuke needs at least one blocklisted account.');
               const ok = await window.Games.play({ level: 2, title: `Remove ${b} from the blocklist?`, lines: ['The blocklist protects accounts that must never be touched.'], verify: async () => ({ ok: true }) });
               if (ok) { m.blocklist = m.blocklist.filter((x) => x !== b); commit(); }
@@ -377,7 +407,30 @@
               if (m.accounts[v]) return toast('That account is a target. Remove it from targets first.');
               if (!m.blocklist.includes(v)) m.blocklist.push(v);
               blockPad.clear(); commit();
-            }, 'tonal', 'shield')))));
+            }, 'tonal', 'shield'))))));
+    }
+
+    // Search bar with a regex builder over the children of a list. Each child is matched on
+    // its data-q text when set (inputs hide their values from textContent), else its text.
+    function listSearch(key, placeholder, wrap) {
+      const textOf = (el) => el.dataset.q || el.textContent.replace(/\s+/g, ' ').trim();
+      let shown = 0;
+      let total = 0;
+      const apply = () => {
+        ST[key] = q.value();
+        shown = 0; total = 0;
+        for (const c of wrap.children) {
+          if (c.tagName === 'DATALIST') continue;
+          total++;
+          const ok = !q.value() || q.test(textOf(c));
+          c.classList.toggle('search-hidden', !ok);
+          if (ok) shown++;
+        }
+      };
+      const q = window.UI.searchx({ placeholder, sample: () => [...wrap.children].filter((c) => c.tagName !== 'DATALIST').map(textOf).slice(0, 10), onchange: apply, count: () => { apply(); return [shown, total]; } });
+      if (ST[key]) q.input.value = ST[key];
+      apply();
+      return q.el;
     }
 
     // ===== Keep rules =====
@@ -477,9 +530,16 @@
       // Rule list
       const counts = scan.length ? (() => { const res = window.FilterMatch.apply(filters, scan, { groups: !!m.runOptions.filterGroups }); return res.byRule; })() : new Map();
       const typesWithRules = Object.keys(filters).filter((t) => (filters[t] || []).length).sort((a, b) => (a === '__global__' ? -1 : b === '__global__' ? 1 : a.localeCompare(b)));
-      const ruleList = typesWithRules.length ? h('div.rulelist', typesWithRules.map((t) => h('div.ruletype',
+      const ruleText = (t, f) => { const o = norm(f); return `${t === '__global__' ? 'Every type' : t} ${sentence(t, f)} ${o.property || ''} ${o.value || ''} ${(o.values || []).join(' ')} ${o.group || ''}`; };
+      const allRules = typesWithRules.flatMap((t) => filters[t].map((f) => ruleText(t, f)));
+      const ruleWrap = h('div');
+      const ruleQ = window.UI.searchx({ placeholder: 'Search rules by type, property or value', sample: () => allRules.slice(0, 10), onchange: () => drawRules(), count: () => [allRules.filter((x) => ruleQ.test(x)).length, allRules.length] });
+      if (ST.ruleQ) ruleQ.input.value = ST.ruleQ;
+      const drawRules = () => { ST.ruleQ = ruleQ.value(); const vis = (t, f) => !ruleQ.value() || ruleQ.test(ruleText(t, f)); const tl = typesWithRules.filter((t) => filters[t].some((f) => vis(t, f))); ruleWrap.replaceChildren(ruleList(tl, vis)); };
+      const ruleList = (typesShown, vis) => typesShown.length ? h('div.rulelist', typesShown.map((t) => h('div.ruletype',
         h('div.rthead', ic(t === '__global__' ? 'globe' : 'box', 16), h('b', t === '__global__' ? 'Every type' : t), h('span.muted', `${filters[t].length} rule${filters[t].length === 1 ? '' : 's'}`)),
         filters[t].map((f, i) => {
+          if (!vis(t, f)) return null;
           const o = norm(f);
           return h('div.rulerow' + (o.invert ? '.inv' : ''),
             h('div.rtext', h('div', sentence(t, f)), h('div.chips', h('span.pill', MATCH_NAME[o.type] || o.type), o.property ? h('span.pill', o.property) : null, o.group ? h('span.pill.warn', `group ${o.group}`) : null, o.invert ? h('span.pill.warn', 'inverted') : null)),
@@ -488,17 +548,18 @@
               h('button.btn.text.small', { 'aria-label': 'Edit rule', onclick: () => { Object.assign(R, { type: t, property: o.property || '', type2: o.type, value: o.value || '', values: (o.values || []).slice(), invert: !!o.invert, group: o.group || '' }); if (o.type.startsWith('date')) { const ms = Math.abs(window.FilterMatch.durationMs(o.value) || 0); if (ms % 864e5 === 0) { R.unit = 'd'; R.amount = ms / 864e5; } else if (ms % 36e5 === 0) { R.unit = 'h'; R.amount = ms / 36e5; } else { R.unit = 'm'; R.amount = Math.round(ms / 6e4); } } filters[t].splice(i, 1); if (!filters[t].length) delete filters[t]; commit(); toast('Rule moved to the editor.'); } }, 'Edit'),
               h('button.btn.text.small', { 'aria-label': 'Duplicate rule', onclick: () => { filters[t].splice(i + 1, 0, JSON.parse(JSON.stringify(f))); commit(); } }, 'Copy'),
               h('button.btn.text.small.danger', { 'aria-label': 'Delete rule', onclick: (e) => { const row = e.currentTarget.closest('.rulerow'); row.classList.add('vanish'); setTimeout(() => { filters[t].splice(i, 1); if (!filters[t].length) delete filters[t]; commit(); }, 280); } }, 'Delete')));
-        })))) : h('div.empty', ic('alert', 34), h('b', 'No keep rules yet'), h('span.muted', 'Without rules, everything in scope is deleted. Build one on the left, tap shields below, or use a quick start.'));
+        })))) : typesWithRules.length ? h('div.empty', ic('search', 34), h('b', 'No rules match the search'), h('span.muted', 'Try fewer words, or turn off Regex.')) : h('div.empty', ic('alert', 34), h('b', 'No keep rules yet'), h('span.muted', 'Without rules, everything in scope is deleted. Build one on the left, tap shields below, or use a quick start.'));
+      drawRules();
 
       // Keep from the last scan
-      const keepQ = h('input', { type: 'search', placeholder: 'Find a resource', 'aria-label': 'Find a resource' });
+      const keepLine = (i) => `${i.type} ${i.id} ${i.region}`;
+      const keepQ = window.UI.searchx({ placeholder: 'Find a resource by type, ID or region', sample: () => scan.slice(0, 10).map(keepLine), onchange: () => drawKeep(), count: () => [scan.filter((i) => keepQ.test(keepLine(i))).length, scan.length] });
       const keepWrap = h('div');
       const isKept = (i) => (filters[i.type] || []).some((f) => f === i.id || (f && f.type === 'exact' && !f.property && f.value === i.id));
       const drawKeep = () => {
         if (!scan.length) { keepWrap.replaceChildren(h('p.muted', 'Run a dry run first. Every resource it finds shows up here with a shield you can tap to keep it.')); return; }
-        const q = keepQ.value.toLowerCase();
         const merged = mergedFilters(activeAcct());
-        const rows = scan.filter((i) => !q || `${i.type} ${i.id} ${i.region}`.toLowerCase().includes(q)).slice(0, 300);
+        const rows = scan.filter((i) => !keepQ.value() || keepQ.test(keepLine(i))).slice(0, 300);
         keepWrap.replaceChildren(h('div.scrollbox', h('table', h('thead', h('tr', h('th', 'Keep'), h('th', 'Type'), h('th', 'Resource'), h('th', 'Region'), h('th', 'Fate'))),
           h('tbody', rows.map((i) => {
             const kept = isKept(i);
@@ -509,22 +570,22 @@
               h('td', i.type), h('td.mono', i.id), h('td', i.region), h('td', safe ? h('span.pill.ok', 'kept') : h('span.pill.err', 'deleted')));
           })))));
       };
-      keepQ.addEventListener('input', drawKeep);
       drawKeep();
 
       return h('div.stack',
         h('div.row.tight', field('Editing the rules of', targetSeg), h('span.grow'), h('span.muted.small', ST.target.startsWith('preset:') ? 'Preset rules apply to every account that uses the preset.' : 'These rules apply to this account only.')),
         h('div.row',
-          h('section.card.composer', h('div.cardhead', h('h2', 'Build a keep rule'), h('span.grow'), btn('Clear', () => { Object.assign(R, { property: '', value: '', values: [], invert: false, group: '' }); drawComposer(); }, 'text small')), composer),
+          h('section.card.composer', { 'data-info': 'studio.composer' }, h('div.cardhead', h('h2', 'Build a keep rule'), h('span.grow'), btn('Clear', () => { Object.assign(R, { property: '', value: '', values: [], invert: false, group: '' }); drawComposer(); }, 'text small')), composer),
           h('section.card.live', h('div.cardhead', h('h2', 'Live preview'), h('span.livedot', 'LIVE')), preview)),
-        h('section.card', h('div.cardhead', h('h2', 'Rules'), h('span.count', String(Object.values(filters).reduce((a, l) => a + l.length, 0)))), ruleList),
-        h('section.card', h('div.cardhead', h('h2', 'Keep from the last dry run'), h('span.grow'), keepQ), keepWrap));
+        h('section.card', h('div.cardhead', h('h2', 'Rules'), h('span.count', String(Object.values(filters).reduce((a, l) => a + l.length, 0)))), typesWithRules.length ? ruleQ.el : null, ruleWrap),
+        h('section.card', h('div.cardhead', h('h2', 'Keep from the last dry run')), keepQ.el, keepWrap));
     }
 
     // ===== Presets =====
     function presets() {
       const nameIn = h('input', { placeholder: 'Preset name, for example sso-roles', 'aria-label': 'Preset name' });
       const names = Object.keys(m.presets);
+      const presetBox = (grid) => h('div.stack', listSearch('presetQ', 'Search presets by name or account', grid), grid);
       return h('div.stack',
         h('section.card', h('h2', 'Presets'), h('p.muted', 'A preset is a named set of keep rules you can switch on for any account. Edit its rules in Keep rules.'),
           h('div.row.tight', nameIn, btn('Create preset', (e) => {
@@ -535,9 +596,9 @@
             burst(e.currentTarget);
             commit();
           }, '', 'box'))),
-        names.length ? h('div.presetgrid', names.map((p) => {
+        names.length ? presetBox(h('div.presetgrid', names.map((p) => {
           const n = Object.values(m.presets[p].filters || {}).reduce((a, l) => a + l.length, 0);
-          return h('section.card.presetcard',
+          return h('section.card.presetcard', { 'data-q': `${p} ${n} rules ${accountIds().filter((a) => (m.accounts[a].presets || []).includes(p)).join(' ')}` },
             h('div.cardhead', h('div.picon', ic('box', 22)), h('h2', p), h('span.count', `${n} rule${n === 1 ? '' : 's'}`)),
             h('div.muted.small', 'Used by'),
             h('div.stack.tight', accountIds().map((a) => window.UI.toggle(`Account ${a}`, (m.accounts[a].presets || []).includes(p), (v) => { const list = (m.accounts[a].presets = m.accounts[a].presets || []); if (v && !list.includes(p)) list.push(p); if (!v) m.accounts[a].presets = list.filter((x) => x !== p); commit(); }))),
@@ -561,7 +622,7 @@
                 for (const a of accountIds()) m.accounts[a].presets = (m.accounts[a].presets || []).filter((x) => x !== p);
                 commit();
               }, 'text small danger')));
-        })) : h('div.empty', ic('box', 34), h('b', 'No presets yet'), h('span.muted', 'Create one to share keep rules between accounts.')));
+        }))) : h('div.empty', ic('box', 34), h('b', 'No presets yet'), h('span.muted', 'Create one to share keep rules between accounts.')));
     }
 
     // ===== Resource types =====
@@ -574,11 +635,13 @@
       const setState = (t, s) => { rt.includes = rt.includes.filter((x) => x !== t); rt.excludes = rt.excludes.filter((x) => x !== t); if (s === 'only') rt.includes.push(t); if (s === 'never') rt.excludes.push(t); };
       const svcMap = S.types.services || {};
       const service = (t) => svcMap[t] || (/^([A-Z0-9]+(?=[A-Z][a-z])|[A-Z][a-z0-9]+)/.exec(t) || [t])[0].toLowerCase();
-      const q = h('input', { type: 'search', placeholder: 'Search resource types', 'aria-label': 'Search resource types', value: ST.typeQ || '' });
       const grid = h('div');
+      let shownN = all.length;
+      const q = window.UI.searchx({ placeholder: 'Search resource types or services', sample: () => all.filter((x, i) => i % Math.max(1, Math.floor(all.length / 10)) === 0).slice(0, 10), onchange: () => { ST.typeQ = q.value(); draw(); }, count: () => [shownN, all.length] });
       const draw = () => {
-        const f = (ST.typeQ || '').toLowerCase();
-        const shown = all.filter((t) => t.toLowerCase().includes(f) || service(t).includes(f));
+        const f = q.value();
+        const shown = f ? all.filter((t) => q.test(t) || q.test(service(t))) : all;
+        shownN = shown.length;
         const bySvc = {};
         for (const t of shown) (bySvc[service(t)] = bySvc[service(t)] || []).push(t);
         const groups = Object.entries(bySvc).sort(([a], [b]) => a.localeCompare(b));
@@ -592,7 +655,7 @@
             return h('button.tri.' + s, { type: 'button', title: `${t}: ${s === 'auto' ? 'follows the default' : s === 'only' ? 'only these run' : 'never touched'}. Tap to change.`, 'aria-label': `${t}, ${s}`, onclick: () => { setState(t, { auto: 'only', only: 'never', never: 'auto' }[s]); commit(); } }, h('i'), t);
           })))));
       };
-      q.addEventListener('input', () => { ST.typeQ = q.value; draw(); });
+      if (ST.typeQ) q.input.value = ST.typeQ;
       draw();
       const alts = Object.entries(S.meta.alternatives || {});
       return h('div.stack',
@@ -600,7 +663,7 @@
           h('div.cardhead', h('h2', 'Which resource types run'), h('span.grow'), window.UI.seg([['all', 'Every account'], ['acct', `Account ${activeAcct()}`]], ST.typeScope, (v) => { ST.typeScope = v; drawTab(); }, 'Scope')),
           h('div.trilegend', h('span.tri.auto', h('i'), 'Default'), h('span.tri.only', h('i'), 'Only these'), h('span.tri.never', h('i'), 'Never')),
           h('div.chips', h('span.pill.ok', `${rt.includes.length} only`), h('span.pill.err', `${rt.excludes.length} never`), h('span.muted.small', rt.includes.length ? 'With any “only” types set, every other type is skipped.' : 'No “only” types: every type runs except the “never” ones.')),
-          field('Find', q), all.length ? grid : h('p.muted', 'Install aws-nuke to list resource types.')),
+          q.el, all.length ? grid : h('p.muted', 'Install aws-nuke to list resource types.')),
         h('section.card',
           h('div.cardhead', h('h2', 'Cloud Control alternatives'), h('span.count', String(m.resourceTypes.alternatives.length))),
           h('p.muted', 'Some types can be deleted through the AWS Cloud Control API instead. When switched on, the Cloud Control version replaces the built-in one, and fewer properties are available for keep rules.'),
@@ -613,11 +676,11 @@
 
     // ===== Resource settings =====
     function settings() {
-      const q = h('input', { type: 'search', placeholder: 'Find a resource type', 'aria-label': 'Find a resource type', value: ST.setQ || '' });
       const grid = h('div.setgrid');
+      const setTypes = Object.keys(S.meta.settings || {});
+      const q = window.UI.searchx({ placeholder: 'Find a resource type or setting', sample: () => setTypes.slice(0, 10), onchange: () => { ST.setQ = q.value(); draw(); }, count: () => [setTypes.filter((t) => q.test(t + ' ' + (S.meta.settings[t] || []).join(' '))).length, setTypes.length] });
       const draw = () => {
-        const f = (ST.setQ || '').toLowerCase();
-        grid.replaceChildren(...Object.entries(S.meta.settings || {}).filter(([t]) => t.toLowerCase().includes(f)).map(([t, list]) => {
+        grid.replaceChildren(...Object.entries(S.meta.settings || {}).filter(([t, list]) => !q.value() || q.test(t + ' ' + list.join(' '))).map(([t, list]) => {
           const cur = m.settings[t] || {};
           const onCount = list.filter((k) => cur[k]).length;
           return h('section.card.setcard' + (onCount ? '.armed' : ''),
@@ -638,19 +701,20 @@
             }));
         }));
       };
-      q.addEventListener('input', () => { ST.setQ = q.value; draw(); });
+      if (ST.setQ) q.input.value = ST.setQ;
       draw();
-      return h('div.stack', h('section.card', h('h2', 'Resource settings'), h('p.muted', 'Some resources protect themselves from deletion. These switches tell aws-nuke what it may do about that. Anything marked “removes a safeguard” asks you to confirm.'), field('Find', q)), grid);
+      return h('div.stack', h('section.card', h('h2', 'Resource settings'), h('p.muted', 'Some resources protect themselves from deletion. These switches tell aws-nuke what it may do about that. Anything marked “removes a safeguard” asks you to confirm.'), q.el), grid);
     }
 
     // ===== Endpoints =====
     function endpoints() {
       const SERVICES = ['acm', 'autoscaling', 'cloudformation', 'cloudwatch', 'dynamodb', 'ec2', 'ecr', 'ecs', 'efs', 'eks', 'elasticache', 'elbv2', 'emr', 'iam', 'kms', 'lambda', 'logs', 'rds', 'route53', 's3', 'sns', 'sqs', 'sts'];
+      const epBox = (list) => h('div.stack', listSearch('epQ', 'Search endpoint groups by region, service or URL', list), list);
       return h('div.stack',
         h('section.card', h('h2', 'Custom endpoints'), h('p.muted', 'Point aws-nuke at non-default endpoints, for example a local test stack or an S3-compatible appliance. Each group needs a region name, which is also added to your regions.'),
           btn('Add endpoint group', () => { const r = `custom-${m.endpoints.length + 1}`; m.endpoints.push({ region: r, tlsInsecureSkipVerify: false, services: [{ service: 'ec2', url: 'https://' }] }); if (!m.regions.includes('all') && !m.regions.includes(r)) m.regions.push(r); commit(); }, 'tonal', 'server')),
         h('datalist#svc-list', SERVICES.map((s) => h('option', { value: s }))),
-        ...m.endpoints.map((ep, n) => h('section.card.epcard',
+        m.endpoints.length ? epBox(h('div.stack', m.endpoints.map((ep, n) => h('section.card.epcard', { 'data-q': `${ep.region} ${ep.tlsInsecureSkipVerify ? 'tls skipped' : ''} ${ep.services.map((x) => `${x.service} ${x.url}`).join(' ')}` },
           h('div.cardhead', h('div.picon', ic('server', 20)), field('Region name', h('input', { value: ep.region, 'aria-label': 'Region name', onchange: (e) => { const old = ep.region; ep.region = e.target.value.trim(); m.regions = m.regions.map((r) => (r === old ? ep.region : r)); commit(); } })), h('span.grow'),
             guard(window.UI.toggle('Skip TLS certificate checks', !!ep.tlsInsecureSkipVerify, async (v) => {
               if (v) { const ok = await window.Games.play({ level: 2, title: 'Skip TLS certificate checks?', lines: ['Only for test endpoints you control. Traffic could be intercepted.'], verify: async () => ({ ok: true }) }); if (!ok) return drawTab(); }
@@ -662,7 +726,7 @@
               h('td', h('input', { value: s.service, list: 'svc-list', 'aria-label': 'Service', onchange: (e) => { s.service = e.target.value.trim(); commit(false); } })),
               h('td', h('input.mono', { value: s.url, 'aria-label': 'URL', onchange: (e) => { s.url = e.target.value.trim(); commit(false); } })),
               h('td', h('button.btn.text.small', { onclick: () => { ep.services.splice(k, 1); commit(); } }, 'Remove')))))),
-          btn('Add service', () => { ep.services.push({ service: '', url: 'https://' }); commit(); }, 'text small'))));
+          btn('Add service', () => { ep.services.push({ service: '', url: 'https://' }); commit(); }, 'text small'))))) : null);
     }
 
     // ===== Run engine =====
@@ -670,7 +734,7 @@
       const ro = m.runOptions;
       const set = (k) => (v) => { ro[k] = v; commit(false); };
       return h('div.row',
-        h('section.card.stack',
+        h('section.card.stack', { 'data-info': 'studio.engine' },
           h('h2', 'Behaviour'),
           window.UI.toggle('Wait on dependencies: delete things in a safe order (recommended)', ro.waitOnDependencies !== false, (v) => { ro.waitOnDependencies = v; commit(); }),
           window.UI.toggle('Filter groups: rules with different group names must all match', !!ro.filterGroups, (v) => { ro.filterGroups = v; commit(); }),
@@ -686,7 +750,7 @@
     }
 
     function drawYaml() {
-      yamlBox.replaceChildren(h('section.card',
+      yamlBox.replaceChildren(h('section.card', { 'data-info': 'studio.yaml' },
         h('div.cardhead', h('h2', 'Generated aws-nuke config'), h('span.grow'),
           btn('Copy', async () => { try { await navigator.clipboard.writeText(lastYaml); toast('Copied.'); } catch { toast('Copy is not available here. Use Export YAML.'); } }, 'tonal small', 'doc'),
           btn('Export YAML', exportYaml, 'tonal small', 'down')),
@@ -694,7 +758,7 @@
         lastYaml ? yamlView(lastYaml) : h('p.muted', 'The YAML appears once the config is valid.')));
     }
 
-    shell('Config studio', 'Every aws-nuke option as a control. The YAML is written for you.', [header, tabBar, pane]);
+    shell('Config studio', 'Every aws-nuke option as a control. The YAML is written for you.', [header, blank, tabBar, pane]);
     drawTab();
     refresh();
   }

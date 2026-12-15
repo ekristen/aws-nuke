@@ -10,7 +10,7 @@ const { parseLine, Tracker } = require('./logparse');
 const deps = require('./deps');
 
 function isFakeBinary(bin) {
-  return /fake-aws-nuke/.test(path.basename(String(bin)));
+  return /fake-(aws|azure|gcp)-nuke/.test(path.basename(String(bin)));
 }
 
 // Guard: automated environments may only ever do real runs against the fake binary.
@@ -22,6 +22,7 @@ function assertRealRunAllowed(bin, env = process.env) {
 }
 
 function buildArgs(opts) {
+  if (opts.cloud && opts.cloud !== 'aws') return require('./clouds').buildArgs(opts.cloud, opts);
   const a = ['run', '--config', opts.configPath, '--log-format', 'json'];
   if (opts.real) a.push('--no-dry-run', '--no-prompt', '--prompt-delay', String(opts.promptDelay ?? 3));
   for (const t of opts.include || []) a.push('--include', t);
@@ -105,7 +106,8 @@ class Run extends EventEmitter {
     const items = this.tracker.list();
     const failed = items.filter((i) => i.state === 'failed');
     // Dependency-first follow-up: one extra pass that retries blocked items together with their in-run dependents.
-    if (this.opts.real && failed.length && this.passes < (this.opts.maxPasses || 3)) {
+    // azure-nuke and gcp-nuke have no --include flag, so the follow-up pass is for aws-nuke only.
+    if (this.opts.real && failed.length && (!this.opts.cloud || this.opts.cloud === 'aws') && this.passes < (this.opts.maxPasses || 3)) {
       const types = deps.followUpTypes(failed, items);
       const allowed = this.opts.include && this.opts.include.length ? types.filter((t) => this.opts.include.includes(t)) : types;
       if (allowed.length) {

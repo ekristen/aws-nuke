@@ -3,6 +3,7 @@
 const { app, BrowserWindow, shell, Menu, dialog } = require('electron');
 const path = require('path');
 const { createServer } = require('../server/server');
+const { resolveDataDir } = require('../engine/tools');
 
 let win;
 let srv;
@@ -12,8 +13,23 @@ function resourcesDir() {
 }
 
 async function start() {
-  const dataDir = path.join(app.getPath('userData'), 'data');
-  srv = createServer({ mode: 'desktop', dataDir, resourcesDir: resourcesDir(), version: app.getVersion() });
+  // The profile folder can be moved in Settings; the choice is kept next to the default folder.
+  const defaultDataDir = path.join(app.getPath('userData'), 'data');
+  const folderChoiceFile = path.join(app.getPath('userData'), 'folder-choice.json');
+  const picked = resolveDataDir(defaultDataDir, folderChoiceFile);
+  const dataDir = picked.dir;
+  srv = createServer({
+    mode: 'desktop', dataDir, resourcesDir: resourcesDir(), version: app.getVersion(),
+    defaultDataDir, folderChoiceFile, folderProblem: picked.problem, defaultSaveDir: path.join(app.getPath('documents'), 'Material AWS Nuke'),
+    installDir: app.isPackaged ? path.dirname(process.execPath) : path.join(__dirname, '..', '..'),
+    onRestart: () => { app.relaunch(); app.exit(0); },
+    openPath: (p) => shell.openPath(p),
+    showItem: (p) => shell.showItemInFolder(p),
+    pickPath: async ({ kind, ext, title, start: from }) => {
+      const r = await dialog.showOpenDialog(win, { title: title || (kind === 'file' ? 'Choose a file' : 'Choose a folder'), defaultPath: from, properties: kind === 'file' ? ['openFile'] : ['openDirectory', 'createDirectory'], filters: kind === 'file' && ext && ext.length ? [{ name: ext.join(', '), extensions: ext.map((x) => String(x).replace(/^\./, '')) }, { name: 'All files', extensions: ['*'] }] : undefined });
+      return r.canceled || !r.filePaths[0] ? null : r.filePaths[0];
+    },
+  });
   await new Promise((resolve) => srv.server.listen(0, '127.0.0.1', resolve));
   const port = srv.server.address().port;
   win = new BrowserWindow({

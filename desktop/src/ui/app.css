@@ -75,7 +75,13 @@ main{flex:1;min-width:0;display:flex;flex-direction:column;overflow:hidden}
 .btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
 .btn.tonal{background:var(--acc-c);color:var(--on-acc-c)}
 .btn.outline{background:transparent;color:var(--on);border:1px solid var(--outline)}
-.btn.outline::after,.btn.text::after{display:none}
+.btn::after{display:none}
+.btn.shine::after{display:block}
+.btn.shine{animation:breathe 2.8s ease-in-out infinite}
+@keyframes breathe{0%,100%{box-shadow:0 0 0 0 color-mix(in srgb,var(--primary) 0%,transparent),0 2px 8px rgba(0,0,0,.25)}50%{box-shadow:0 0 18px 3px color-mix(in srgb,var(--primary) 55%,transparent),0 2px 8px rgba(0,0,0,.25)}}
+html.calm-motion .btn.shine,html.adhd-lowstim .btn.shine{animation:none;box-shadow:0 0 0 2px color-mix(in srgb,var(--primary) 60%,transparent)}
+html.calm-motion .btn.shine::after,html.adhd-lowstim .btn.shine::after{display:none}
+@media (prefers-reduced-motion:reduce){.btn.shine,.btn.shine::after{animation:none}}
 .btn.text{background:transparent;color:var(--acc);padding:0 12px}
 .btn.danger{background:var(--err);color:#fff;box-shadow:0 0 24px color-mix(in srgb,var(--err) 60%,transparent)}
 .btn.small{height:38px;padding:0 16px;font-size:14px}

@@ -9,6 +9,13 @@ const LIST_TYPES = ['In', 'NotIn'];
 const DATE_TYPES = ['dateOlderThan', 'dateOlderThanNow'];
 const DURATION = /^[-+]?((\d+(\.\d+)?|\.\d+)(ns|us|µs|ms|s|m|h))+$/;
 const ACCOUNT = /^\d{12}$/;
+// The same config shape serves azure-nuke (accounts are Azure tenants) and gcp-nuke (accounts are projects).
+const TARGETS = {
+  aws: { re: ACCOUNT, tool: 'aws-nuke', what: 'Account ID', rule: 'must be 12 digits' },
+  azure: { re: /^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/, tool: 'azure-nuke', what: 'Tenant ID', rule: 'must look like 00000000-0000-0000-0000-000000000000' },
+  gcp: { re: /^[a-z][a-z0-9-]{4,28}[a-z0-9]$/, tool: 'gcp-nuke', what: 'Project ID', rule: 'must be 6 to 30 lowercase letters, digits and dashes' },
+};
+function targetOf(model) { return TARGETS[(model && model.cloud) || 'aws'] || TARGETS.aws; }
 
 function isDuration(v) { return DURATION.test(String(v)) || String(v) === '0'; }
 
@@ -45,11 +52,13 @@ function eachFilter(model, fn) {
 function validate(model, meta) {
   const errors = [];
   if (!model || typeof model !== 'object') return ['The config is empty.'];
+  const tg = targetOf(model);
+  const aws = tg === TARGETS.aws;
   if (!Array.isArray(model.regions) || !model.regions.length) errors.push('Choose at least one region.');
-  if (!Array.isArray(model.blocklist) || !model.blocklist.length) errors.push('aws-nuke needs at least one blocklisted account. Add a production account you never want touched.');
+  if (!Array.isArray(model.blocklist) || !model.blocklist.length) errors.push(aws ? 'aws-nuke needs at least one blocklisted account. Add a production account you never want touched.' : `${tg.tool} needs at least one blocklist entry. Add one you never want touched.`);
   const accounts = Object.keys(model.accounts || {});
-  if (!accounts.length) errors.push('Add the account this run is for.');
-  for (const id of [...accounts, ...(model.blocklist || [])]) if (!ACCOUNT.test(String(id))) errors.push(`Account ID ${id} must be 12 digits.`);
+  if (!accounts.length) errors.push(aws ? 'Add the account this run is for.' : `Add the ${tg.what.replace(' ID', '').toLowerCase()} this run is for.`);
+  for (const id of [...accounts, ...(model.blocklist || [])]) if (!tg.re.test(String(id))) errors.push(`${tg.what} ${id} ${tg.rule}.`);
   for (const id of model.bypassAliasCheckAccounts || []) if (!ACCOUNT.test(String(id))) errors.push(`Account ID ${id} must be 12 digits.`);
   for (const id of accounts) if ((model.blocklist || []).map(String).includes(String(id))) errors.push(`Account ${id} is on the blocklist, so it cannot be a target.`);
   for (const [id, acc] of Object.entries(model.accounts || {})) {
@@ -57,7 +66,7 @@ function validate(model, meta) {
   }
   for (const name of Object.keys(model.presets || {})) if (!/^[A-Za-z0-9_.-]+$/.test(name)) errors.push(`Preset names can use letters, numbers, dots, dashes and underscores ("${name}").`);
   eachFilter(model, (f, at) => { try { checkFilter(f); } catch (e) { errors.push(`${e.message} (${at.where}, ${at.type})`); } });
-  if (meta && meta.settings) {
+  if (aws && meta && meta.settings) {
     for (const [type, s] of Object.entries(model.settings || {})) {
       const known = meta.settings[type];
       if (!known) { errors.push(`${type} has no settings in aws-nuke.`); continue; }
@@ -218,4 +227,4 @@ function emptyModel(accountId) {
   };
 }
 
-module.exports = { build, validate, hash, emptyModel, fromYaml, runOptions, isDuration, FILTER_TYPES, LIST_TYPES, DATE_TYPES, RUN_DEFAULTS };
+module.exports = { TARGETS, build, validate, hash, emptyModel, fromYaml, runOptions, isDuration, FILTER_TYPES, LIST_TYPES, DATE_TYPES, RUN_DEFAULTS };

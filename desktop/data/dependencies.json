@@ -1,6 +1,6 @@
 {
   "source": "aws-nuke resource registrations (DependsOn)",
-  "types": 48,
+  "types": 51,
   "dependsOn": {
     "AppConfigApplication": [
       "AppConfigConfigurationProfile",
@@ -113,6 +113,18 @@
       "ElasticacheCacheParameterGroup",
       "ElasticacheReplicationGroup",
       "ElasticacheSubnetGroup"
+    ],
+    "EntityResolutionIDNamespace": [
+      "EntityResolutionIDMappingWorkflow"
+    ],
+    "EntityResolutionMatchingWorkflow": [
+      "EntityResolutionIDMappingWorkflow",
+      "EntityResolutionIDNamespace"
+    ],
+    "EntityResolutionSchemaMapping": [
+      "EntityResolutionIDMappingWorkflow",
+      "EntityResolutionIDNamespace",
+      "EntityResolutionMatchingWorkflow"
     ],
     "FISExperimentTemplate": [
       "FISExperiment",

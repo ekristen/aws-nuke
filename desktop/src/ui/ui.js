@@ -20,6 +20,7 @@
     check: '<path d="M4 12l5 5L20 6"/>',
     x: '<path d="M6 6l12 12M18 6L6 18"/>',
     globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>',
+    puzzle: '<path d="M5 5h4a2.5 2.5 0 0 1 5 0h4v4a2.5 2.5 0 0 1 0 5v5h-4a2.5 2.5 0 0 0-5 0H5v-5a2.5 2.5 0 0 0 0-5z"/>',
     terminal: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9l3 3-3 3M12 15h5"/>',
     eye: '<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
     camera: '<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="4"/>',
@@ -76,16 +77,19 @@
   function connect() {
     if (es) es.close();
     es = new EventSource('/api/events' + (token ? `?t=${token}` : ''));
-    for (const type of ['run-event', 'run-status', 'run-done', 'dependency-pass', 'sso', 'seefut']) {
+    for (const type of ['run-event', 'run-status', 'run-done', 'dependency-pass', 'sso', 'install-progress']) {
       es.addEventListener(type, (e) => { const d = JSON.parse(e.data); (listeners[type] || []).forEach((f) => f(d)); });
     }
   }
   const on = (type, fn) => { (listeners[type] = listeners[type] || []).push(fn); return () => { listeners[type] = listeners[type].filter((f) => f !== fn); }; };
 
   let toastTimer;
-  function toast(text) {
+  function toast(text, kind) {
     const t = document.getElementById('toast');
+    if (window.UI && window.UI.flavor) text = window.UI.flavor(text, kind);
     t.textContent = text;
+    document.dispatchEvent(new CustomEvent('app-note', { detail: { text, kind: kind || '', at: Date.now() } }));
+    if (window.Personal) window.Personal.onToast(text, kind);
     t.classList.add('show');
     clearTimeout(toastTimer);
     toastTimer = setTimeout(() => t.classList.remove('show'), 3500);

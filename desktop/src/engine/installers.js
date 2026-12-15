@@ -105,35 +105,56 @@ async function installAwsCli({ dataDir, onProgress = () => {} }) {
   return findAwsCli(process.env, dataDir);
 }
 
-// Downloads aws-nuke from its GitHub release and checks it against the release's checksums file.
-async function installAwsNuke({ dataDir, version = 'latest', onProgress = () => {} }) {
-  const api = version === 'latest' ? `https://api.github.com/repos/${AWS_NUKE_REPO}/releases/latest` : `https://api.github.com/repos/${AWS_NUKE_REPO}/releases/tags/${version}`;
-  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'awsnuke-'));
-  const relFile = path.join(tmp, 'release.json');
-  await download(api, relFile);
-  const rel = JSON.parse(fs.readFileSync(relFile, 'utf8'));
-  const osName = { win32: 'windows', darwin: 'darwin', linux: 'linux' }[process.platform];
-  const arch = { x64: 'amd64', arm64: 'arm64' }[process.arch];
-  const asset = rel.assets.find((a) => new RegExp(`aws-nuke-v?[\\d.]+-${osName}-${arch}\\.(tar\\.gz|zip)$`).test(a.name));
-  const sums = rel.assets.find((a) => /checksums\.txt$/.test(a.name));
-  if (!asset || !sums) throw new Error(`No aws-nuke download for ${osName}/${arch} in ${rel.tag_name}.`);
-  onProgress({ step: 'download', name: asset.name });
-  const dl = await download(asset.browser_download_url, path.join(tmp, asset.name), (got, total) => onProgress({ step: 'download', got, total }));
-  const sumFile = await download(sums.browser_download_url, path.join(tmp, 'checksums.txt'));
-  const expected = fs.readFileSync(sumFile.path, 'utf8').split('\n').map((l) => l.trim().split(/\s+/)).find((p) => p[1] === asset.name);
-  if (!expected || expected[0] !== dl.sha256) throw new Error('The aws-nuke download did not match its published checksum, so it was not installed.');
-  const binDir = path.join(dataDir, 'bin');
-  fs.mkdirSync(binDir, { recursive: true });
-  const r = asset.name.endsWith('.zip') ? await exec('tar', ['-xf', dl.path, '-C', tmp]) : await exec('tar', ['-xzf', dl.path, '-C', tmp]);
-  if (r.code !== 0) throw new Error('Could not unpack aws-nuke.');
-  const found = fs.readdirSync(tmp).find((f) => f === exe('aws-nuke'));
-  if (!found) throw new Error('The aws-nuke archive had no binary in it.');
-  const dest = path.join(binDir, exe('aws-nuke'));
-  fs.copyFileSync(path.join(tmp, found), dest);
-  fs.chmodSync(dest, 0o755);
-  fs.rmSync(tmp, { recursive: true, force: true });
-  onProgress({ step: 'done', version: rel.tag_name });
-  return dest;
+// Downloads a libnuke tool (aws-nuke, azure-nuke or gcp-nuke) from its GitHub release and checks it
+// against the release's checksums file before it is installed. Nothing unverified is ever installed.
+function pickAsset(rel, name, platform = process.platform, archName = process.arch) {
+  const osName = { win32: 'windows', darwin: 'darwin', linux: 'linux' }[platform];
+  const arch = { x64: 'amd64', arm64: 'arm64', arm: 'arm' }[archName];
+  const re = new RegExp(`^${name}-v?[0-9][\\w.-]*?-${osName}-${arch}\\.(tar\\.gz|zip)$`);
+  const asset = (rel.assets || []).find((a) => re.test(a.name));
+  const sums = (rel.assets || []).find((a) => /checksums\.txt$/.test(a.name));
+  return asset && sums ? { asset, sums, osName, arch } : null;
 }
 
-module.exports = { which, findAwsCli, findAwsNuke, awsCliInstaller, installAwsCli, installAwsNuke, download, AWS_NUKE_REPO };
+async function installNukeTool({ repo, name, dataDir, version = 'latest', onProgress = () => {}, fetchJson }) {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), name + '-'));
+  const getJson = fetchJson || (async (url) => { const f = path.join(tmp, 'api.json'); await download(url, f); return JSON.parse(fs.readFileSync(f, 'utf8')); });
+  try {
+    let rels;
+    if (version === 'latest') {
+      // Some tools only publish pre-releases, so look through the newest releases for one that has this platform.
+      rels = await getJson(`https://api.github.com/repos/${repo}/releases?per_page=15`);
+    } else rels = [await getJson(`https://api.github.com/repos/${repo}/releases/tags/${version}`)];
+    const usable = (rels || []).filter((r) => !r.draft && pickAsset(r, name));
+    const rel = usable.find((r) => !r.prerelease) || usable[0];
+    if (!rel) throw new Error(`No ${name} download for ${process.platform}/${process.arch} in the latest releases of ${repo}.`);
+    const { asset, sums } = pickAsset(rel, name);
+    onProgress({ step: 'download', name: asset.name });
+    const dl = await download(asset.browser_download_url, path.join(tmp, asset.name), (got, total) => onProgress({ step: 'download', got, total }));
+    const sumFile = await download(sums.browser_download_url, path.join(tmp, 'checksums.txt'));
+    const expected = fs.readFileSync(sumFile.path, 'utf8').split('\n').map((l) => l.trim().split(/\s+/)).find((p) => p[1] === asset.name);
+    if (!expected || expected[0] !== dl.sha256) throw new Error(`The ${name} download did not match its published checksum, so it was not installed.`);
+    onProgress({ step: 'install', sha256: dl.sha256 });
+    const out = path.join(tmp, 'x');
+    fs.mkdirSync(out);
+    const r = asset.name.endsWith('.zip') ? await exec('tar', ['-xf', dl.path, '-C', out]) : await exec('tar', ['-xzf', dl.path, '-C', out]);
+    if (r.code !== 0) throw new Error(`Could not unpack ${name}.`);
+    const found = fs.readdirSync(out).find((f) => f === exe(name));
+    if (!found) throw new Error(`The ${name} archive had no program in it.`);
+    const binDir = path.join(dataDir, 'bin');
+    fs.mkdirSync(binDir, { recursive: true });
+    const dest = path.join(binDir, exe(name));
+    fs.copyFileSync(path.join(out, found), dest);
+    fs.chmodSync(dest, 0o755);
+    onProgress({ step: 'done', version: rel.tag_name });
+    return dest;
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
+}
+
+function installAwsNuke({ dataDir, version = 'latest', onProgress = () => {}, fetchJson }) {
+  return installNukeTool({ repo: AWS_NUKE_REPO, name: 'aws-nuke', dataDir, version, onProgress, fetchJson });
+}
+
+module.exports = { which, exe, exec, findAwsCli, findAwsNuke, awsCliInstaller, installAwsCli, installAwsNuke, installNukeTool, pickAsset, download, AWS_NUKE_REPO };

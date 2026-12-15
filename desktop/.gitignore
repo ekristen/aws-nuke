@@ -3,3 +3,4 @@ dist/
 resources/bin/
 data/settings.json
 *.log
+data/build.json

@@ -5,6 +5,8 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const { createServer } = require('../src/server/server');
+const { Updates } = require('../src/engine/updates');
+const { execFileSync } = require('child_process');
 
 const port = Number(process.argv[2] || 8741);
 const mode = process.argv[3] || 'desktop';
@@ -30,6 +32,8 @@ if (process.env.DEMO_SIGNED_IN !== '0') fs.writeFileSync(idFile, JSON.stringify(
 const app = createServer({
   mode, dataDir: path.join(dir, 'data'), awsBin: path.join(fx, 'fake-aws.js'), awsNukeBin: path.join(fx, 'fake-aws-nuke.js'),
   appToken: process.env.DEMO_TOKEN || 'demo',
+  // DEMO_GH_BUILD=8 reads the real public workflow through an authenticated gh CLI and pretends to be that build.
+  updates: process.env.DEMO_GH_BUILD ? new Updates({ version: '0.1.0', build: Number(process.env.DEMO_GH_BUILD), sha: null, fetchJson: async (url) => { const out = execFileSync('gh', ['api', url.replace('https://api.github.com/', '')], { encoding: 'utf8', maxBuffer: 64 << 20 }); try { return JSON.parse(out); } catch { return out; } } }) : undefined,
   env: { FAKE_AWS_IDENTITY_FILE: idFile, AWS_CONFIG_FILE: path.join(dir, 'aws', 'config'), AWS_SHARED_CREDENTIALS_FILE: path.join(dir, 'aws', 'credentials'), FAKE_AWS_PROFILES: 'sandbox', FAKE_SSO_DELAY: process.env.FAKE_SSO_DELAY || '6000', FAKE_SSO_SIGNS_IN: JSON.stringify({ Account: '000000000000', Arn: 'arn:aws:sts::000000000000:assumed-role/Admin/demo', UserId: 'AROADEMO:demo' }) },
   runEnv: { FAKE_AWS_STATE: state, FAKE_STEP_MS: process.env.FAKE_STEP_MS || '350' },
 });

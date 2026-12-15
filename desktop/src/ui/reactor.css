@@ -222,3 +222,21 @@ body.battle-lock .rail .nav:not(.on)::after { content: ''; position: absolute; i
 @keyframes locknudge { 10%, 90% { transform: translateX(calc(-50% - 2px)); } 20%, 80% { transform: translateX(calc(-50% + 4px)); } 30%, 50%, 70% { transform: translateX(calc(-50% - 8px)); } 40%, 60% { transform: translateX(calc(-50% + 8px)); } }
 @media (prefers-reduced-motion: reduce) { #lockbar, #lockbar.nudge, #lockbar::before, #lockbar svg { animation: none; } }
 body.battle-lock #content { padding-bottom: 96px; }
+/* Clouds: selector, readiness lamps, device code, pickers */
+.cloudswitch{display:flex;align-items:center;gap:28px;flex-wrap:wrap}
+.cloudlamps{display:flex;flex-wrap:wrap;gap:10px;margin:8px 0}
+.cloudlamp{display:inline-flex;align-items:center;gap:8px;padding:6px 12px;border-radius:8px;background:#0b0a10;border:1px solid #2c2720;font:700 11px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:#7d7586}
+.cloudlamp i{width:12px;height:12px;border-radius:50%;background:#3a2b2b;box-shadow:inset 0 1px 2px #000}
+.cloudlamp.on{color:var(--tox,#39ff88)}
+.cloudlamp.on i{background:var(--tox,#39ff88);box-shadow:0 0 10px var(--tox,#39ff88),0 0 20px var(--tox,#39ff88)}
+.seg7.big .digits{font-size:44px;letter-spacing:.22em;padding:4px 6px}
+.scanline{height:4px;border-radius:2px;background:linear-gradient(90deg,transparent,var(--acc),transparent);background-size:40% 100%;background-repeat:no-repeat;animation:scan 1.4s linear infinite}
+@keyframes scan{from{background-position:-40% 0}to{background-position:140% 0}}
+.calm-motion .scanline{animation:none;background-size:100% 100%;opacity:.5}
+.subrow{padding:8px 10px;border-radius:10px;background:#0b0a10;border:1px solid #2c2720}
+.projrow{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:10px 12px;border-radius:10px;background:#0b0a10;border:1px solid #2c2720;color:inherit;cursor:pointer;font:inherit}
+.projrow .led{width:14px;height:14px;border-radius:50%;background:#3a2b2b;box-shadow:inset 0 1px 2px #000;flex:none}
+.projrow.on{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc),0 0 18px color-mix(in srgb,var(--acc) 30%,transparent)}
+.projrow.on .led{background:var(--acc);box-shadow:0 0 10px var(--acc)}
+.projrow:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.tbl tr.on td{background:color-mix(in srgb,var(--acc) 10%,transparent)}

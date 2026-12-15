@@ -1,0 +1,12 @@
+{
+  "manifestVersion": 1,
+  "id": "sample-region-count",
+  "name": "Region count (Node sample)",
+  "version": "1.0.0",
+  "description": "Sample extension: counts the planned deletions in each region of a dry run and notes the busiest region.",
+  "author": "Material AWS Nuke samples",
+  "entry": { "command": "node", "args": ["main.js"] },
+  "hooks": ["plan.review"],
+  "permissions": ["read-plan", "notify"],
+  "timeoutMs": 5000
+}

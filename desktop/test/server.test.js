@@ -48,7 +48,7 @@ test('desktop: token required, locked until the AWS CLI is signed in', async () 
     assert.strictEqual((await s.call('GET', '/api/state', null, { 'x-app-token': 'nope' })).status, 401);
     const st = await s.call('GET', '/api/state');
     assert.strictEqual(st.body.locked, true);
-    assert.deepStrictEqual(st.body.seeFuts, { awsCli: true, awsNuke: true });
+    assert.deepStrictEqual(st.body.installed, { awsCli: true, awsNuke: true });
     assert.strictEqual((await s.call('GET', '/api/config')).status, 423);
     assert.strictEqual((await s.call('POST', '/api/runs', { kind: 'dry' })).status, 423);
     s.signIn();
