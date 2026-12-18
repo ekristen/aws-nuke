@@ -283,6 +283,8 @@ nav:
     - Config Service Configuration Recorder: resources/config-service-configuration-recorder.md
     - Config Service Conformance Pack: resources/config-service-conformance-pack.md
     - Config Service Delivery Channel: resources/config-service-delivery-channel.md
+    - Credential Broker Credential Provider Pool: resources/credential-broker-credential-provider-pool.md
+    - Credential Broker Credential Provider: resources/credential-broker-credential-provider.md
     - Data Pipeline Pipeline: resources/data-pipeline-pipeline.md
     - Database Migration Service Certificate: resources/database-migration-service-certificate.md
     - Database Migration Service Endpoint: resources/database-migration-service-endpoint.md
