@@ -173,6 +173,10 @@ nav:
     - App Sync Domain Name: resources/app-sync-domain-name.md
     - App Sync Graphql Api: resources/app-sync-graphql-api.md
     - Application Auto Scaling Scalable Target: resources/application-auto-scaling-scalable-target.md
+    - Assurance Environment Connection: resources/assurance-environment-connection.md
+    - Assurance Environment: resources/assurance-environment.md
+    - Assurance Invitation: resources/assurance-invitation.md
+    - Assurance Project: resources/assurance-project.md
     - Athena Data Catalog: resources/athena-data-catalog.md
     - Athena Named Query: resources/athena-named-query.md
     - Athena Prepared Statement: resources/athena-prepared-statement.md
