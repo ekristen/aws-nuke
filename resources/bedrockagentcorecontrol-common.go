@@ -11,6 +11,7 @@ import (
 
 	"github.com/aws/aws-sdk-go-v2/aws"
 	"github.com/aws/aws-sdk-go-v2/aws/arn"
+	"github.com/aws/aws-sdk-go-v2/service/agentregistrycontrol"
 	"github.com/aws/aws-sdk-go-v2/service/bedrockagentcorecontrol"
 	agentcoretypes "github.com/aws/aws-sdk-go-v2/service/bedrockagentcorecontrol/types"
 )
@@ -193,7 +194,10 @@ func resourceIDFromARN(value *string) string {
 //
 // Each probe is best effort. An owner type that cannot be listed contributes nothing
 // and its identities are treated as standalone, which is how they behaved before.
+//
+// agentRegistrySvc is nil in a region that AWS Agent Registry isn't in.
 func workloadIdentityOwners(ctx context.Context, svc *bedrockagentcorecontrol.Client,
+	agentRegistrySvc agentregistrycontrol.ListRegistriesAPIClient,
 	region string, logger *logrus.Entry) map[string]string {
 	owners := map[string]string{}
 
@@ -204,6 +208,10 @@ func workloadIdentityOwners(ctx context.Context, svc *bedrockagentcorecontrol.Cl
 
 	addGatewayWorkloadIdentities(ctx, svc, logger, owners)
 	addRegistryWorkloadIdentities(ctx, svc, logger, owners)
+
+	if agentRegistrySvc != nil {
+		addAgentRegistryWorkloadIdentities(ctx, agentRegistrySvc, logger, owners)
+	}
 
 	return owners
 }
@@ -324,6 +332,36 @@ func addRegistryWorkloadIdentities(ctx context.Context, svc *bedrockagentcorecon
 			}
 
 			owners[registryWorkloadIdentityName(registryID)] = fmt.Sprintf("registry %s", registryID)
+		}
+	}
+}
+
+// addAgentRegistryWorkloadIdentities records the identity each AWS Agent Registry registry
+// owns. Registries moved from the bedrock-agentcore namespace to Agent Registry, which
+// still creates a workload identity named after the registry and deletes it with the
+// registry, so these are matched by name too.
+func addAgentRegistryWorkloadIdentities(ctx context.Context, svc agentregistrycontrol.ListRegistriesAPIClient,
+	logger *logrus.Entry, owners map[string]string) {
+	params := &agentregistrycontrol.ListRegistriesInput{
+		MaxResults: aws.Int32(agentRegistryMaxResults),
+	}
+
+	paginator := agentregistrycontrol.NewListRegistriesPaginator(svc, params)
+
+	for paginator.HasMorePages() {
+		resp, err := paginator.NextPage(ctx)
+		if err != nil {
+			logger.Warnf("unable to list agent registry registries to determine workload identity owners: %v", err)
+			return
+		}
+
+		for _, registry := range resp.Registries {
+			registryID := ptr.ToString(registry.RegistryId)
+			if registryID == "" {
+				continue
+			}
+
+			owners[registryWorkloadIdentityName(registryID)] = fmt.Sprintf("agent registry %s", registryID)
 		}
 	}
 }
