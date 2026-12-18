@@ -41,12 +41,12 @@ func (l *S3ObjectLister) List(ctx context.Context, o interface{}) ([]resource.Re
 	}
 
 	for _, bucket := range buckets {
-		params := &s3.ListObjectVersionsInput{
+		paginator := s3.NewListObjectVersionsPaginator(svc, &s3.ListObjectVersionsInput{
 			Bucket: bucket.Name,
-		}
+		})
 
-		for {
-			resp, err := svc.ListObjectVersions(ctx, params)
+		for paginator.HasMorePages() {
+			resp, err := paginator.NextPage(ctx)
 			if err != nil {
 				return nil, err
 			}
@@ -81,14 +81,6 @@ func (l *S3ObjectLister) List(ctx context.Context, o interface{}) ([]resource.Re
 					IsLatest:     out.IsLatest,
 				})
 			}
-
-			// make sure to list all with more than 1000 objects
-			if *resp.IsTruncated {
-				params.KeyMarker = resp.NextKeyMarker
-				continue
-			}
-
-			break
 		}
 	}
 
