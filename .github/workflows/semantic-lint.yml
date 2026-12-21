@@ -1,7 +1,10 @@
 name: semantic-lint
 
+# pull_request, not pull_request_target: this only reads the title, so it needs no
+# secrets, and pull_request_target runs here have failed at startup since 2026-12-03,
+# which left these required checks unable to pass.
 on:
-  pull_request_target:
+  pull_request:
     types:
       - opened
       - edited
