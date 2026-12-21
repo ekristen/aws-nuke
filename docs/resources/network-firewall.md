@@ -26,6 +26,7 @@ AWS::NetworkFirewall::Firewall
 
 
 - `ARN`: The ARN of the firewall.
+- `DeleteProtection`: Whether delete protection is enabled on the firewall.
 - `Name`: The name of the firewall.
 
 !!! note - Using Properties
@@ -39,6 +40,21 @@ resources support properties. To write a filter against the string representatio
 the filter.
 
 The string value is always what is used in the output of the log format when a resource is identified.
+
+## Settings
+
+- `DisableDeletionProtection`
+
+
+### DisableDeletionProtection
+
+!!! note
+    There is currently no description for this setting. Often times settings are fairly self-explanatory. However, we
+    are working on adding descriptions for all settings.
+
+```text
+DisableDeletionProtection
+```
 
 ### DependsOn
 
