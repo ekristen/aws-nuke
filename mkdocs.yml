@@ -283,6 +283,13 @@ nav:
     - Config Service Configuration Recorder: resources/config-service-configuration-recorder.md
     - Config Service Conformance Pack: resources/config-service-conformance-pack.md
     - Config Service Delivery Channel: resources/config-service-delivery-channel.md
+    - Continuum Collector: resources/continuum-collector.md
+    - Continuum Environment: resources/continuum-environment.md
+    - Continuum Integration: resources/continuum-integration.md
+    - Continuum Pentest: resources/continuum-pentest.md
+    - Continuum Supply Chain Policy Exception: resources/continuum-supply-chain-policy-exception.md
+    - Continuum Supply Chain Policy: resources/continuum-supply-chain-policy.md
+    - Continuum Target Domain: resources/continuum-target-domain.md
     - Data Pipeline Pipeline: resources/data-pipeline-pipeline.md
     - Database Migration Service Certificate: resources/database-migration-service-certificate.md
     - Database Migration Service Endpoint: resources/database-migration-service-endpoint.md
