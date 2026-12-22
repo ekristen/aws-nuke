@@ -161,6 +161,65 @@ func TestCloudformationStack_Remove_DeleteFailed(t *testing.T) {
 	a.Nil(err)
 }
 
+func TestCloudformationStack_Remove_DeleteFailed_RetainsAllPages(t *testing.T) {
+	a := assert.New(t)
+	ctrl := gomock.NewController(t)
+	defer ctrl.Finish()
+
+	mockCloudformation := mock_cloudformationiface.NewMockCloudFormationAPI(ctrl)
+
+	stack := CloudFormationStack{
+		svc:      mockCloudformation,
+		logger:   logrus.NewEntry(logrus.StandardLogger()),
+		Name:     ptr.String("foobar"),
+		settings: &libsettings.Setting{},
+	}
+
+	mockCloudformation.EXPECT().DescribeStacks(gomock.Any()).Return(&cloudformation.DescribeStacksOutput{
+		Stacks: []*cloudformation.Stack{
+			{
+				StackStatus: ptr.String(cloudformation.StackStatusDeleteFailed),
+			},
+		},
+	}, nil)
+
+	gomock.InOrder(
+		mockCloudformation.EXPECT().ListStackResources(gomock.Eq(&cloudformation.ListStackResourcesInput{
+			StackName: ptr.String("foobar"),
+		})).Return(&cloudformation.ListStackResourcesOutput{
+			StackResourceSummaries: []*cloudformation.StackResourceSummary{
+				{
+					ResourceStatus:    ptr.String(cloudformation.ResourceStatusDeleteFailed),
+					LogicalResourceId: ptr.String("fooFirstPage"),
+				},
+			},
+			NextToken: ptr.String("page2"),
+		}, nil),
+		mockCloudformation.EXPECT().ListStackResources(gomock.Eq(&cloudformation.ListStackResourcesInput{
+			StackName: ptr.String("foobar"),
+			NextToken: ptr.String("page2"),
+		})).Return(&cloudformation.ListStackResourcesOutput{
+			StackResourceSummaries: []*cloudformation.StackResourceSummary{
+				{
+					ResourceStatus:    ptr.String(cloudformation.ResourceStatusDeleteFailed),
+					LogicalResourceId: ptr.String("fooSecondPage"),
+				},
+			},
+		}, nil),
+		mockCloudformation.EXPECT().DeleteStack(gomock.Eq(&cloudformation.DeleteStackInput{
+			StackName: ptr.String("foobar"),
+			RetainResources: []*string{
+				ptr.String("fooFirstPage"),
+				ptr.String("fooSecondPage"),
+			},
+		})).Return(nil, nil),
+		mockCloudformation.EXPECT().WaitUntilStackDeleteComplete(gomock.Any()).Return(nil),
+	)
+
+	err := stack.Remove(context.TODO())
+	a.Nil(err)
+}
+
 // if the stack is currently in delete in progress
 func TestCloudformationStack_Remove_DeleteInProgress(t *testing.T) {
 	a := assert.New(t)
