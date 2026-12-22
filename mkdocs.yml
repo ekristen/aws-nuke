@@ -119,6 +119,11 @@ nav:
     - AWS Backup Recovery Point: resources/aws-backup-recovery-point.md
     - AWS Backup Selection: resources/aws-backup-selection.md
     - AWS Backup Vault Access Policy: resources/aws-backup-vault-access-policy.md
+    - AWS Context Agent Context: resources/aws-context-agent-context.md
+    - AWS Context Connection: resources/aws-context-connection.md
+    - AWS Context Curation Policy: resources/aws-context-curation-policy.md
+    - AWS Context Ontology Induction: resources/aws-context-ontology-induction.md
+    - AWS Context Ontology: resources/aws-context-ontology.md
     - AWS Ecr Pull Through Cache Rule: resources/aws-ecr-pull-through-cache-rule.md
     - AWS Ecr Registry Policy: resources/aws-ecr-registry-policy.md
     - AWS Ecr Replication Configuration: resources/aws-ecr-replication-configuration.md
