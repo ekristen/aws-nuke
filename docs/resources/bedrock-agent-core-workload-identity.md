@@ -42,4 +42,5 @@ The string value is always what is used in the output of the log format when a r
 - [BedrockAgentCoreAgentRuntime](./bedrock-agent-core-agent-runtime.md)
 - [BedrockAgentCoreGateway](./bedrock-agent-core-gateway.md)
 - [BedrockAgentCoreRegistry](./bedrock-agent-core-registry.md)
+- [AgentRegistryRegistry](./agent-registry-registry.md)
 
