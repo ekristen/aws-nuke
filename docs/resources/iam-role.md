@@ -55,6 +55,7 @@ IncludeServiceLinkedRoles
     only be deleted if all the resources of a particular type are deleted first or reach a terminal state.
 
 - [IAMRolePolicyAttachment](./iam-role-policy-attachment.md)
+- [AmplifyGen3NetworkConnector](./amplify-gen-3network-connector.md)
 
 ## Deprecated Aliases
 
