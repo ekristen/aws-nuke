@@ -2,6 +2,7 @@ package resources
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"time"
 
@@ -9,7 +10,9 @@ import (
 
 	"github.com/aws/aws-sdk-go-v2/aws"
 	"github.com/aws/aws-sdk-go-v2/service/bedrockagentcorecontrol"
+	agentcoretypes "github.com/aws/aws-sdk-go-v2/service/bedrockagentcorecontrol/types"
 
+	liberrors "github.com/ekristen/libnuke/pkg/errors"
 	"github.com/ekristen/libnuke/pkg/registry"
 	"github.com/ekristen/libnuke/pkg/resource"
 	libtypes "github.com/ekristen/libnuke/pkg/types"
@@ -18,6 +21,10 @@ import (
 )
 
 const BedrockAgentCoreAgentRuntimeResource = "BedrockAgentCoreAgentRuntime"
+
+// defaultAgentRuntimeEndpointName is the endpoint the service creates with every runtime and
+// removes along with it.
+const defaultAgentRuntimeEndpointName = "DEFAULT"
 
 func init() {
 	registry.Register(&registry.Registration{
@@ -104,7 +111,7 @@ func (l *BedrockAgentCoreAgentRuntimeLister) List(ctx context.Context, o interfa
 }
 
 type BedrockAgentCoreAgentRuntime struct {
-	svc                 *bedrockagentcorecontrol.Client
+	svc                 BedrockAgentCoreControlAPI
 	AgentRuntimeID      *string
 	AgentRuntimeName    *string
 	AgentRuntimeVersion *string
@@ -116,11 +123,67 @@ type BedrockAgentCoreAgentRuntime struct {
 }
 
 func (r *BedrockAgentCoreAgentRuntime) Remove(ctx context.Context) error {
-	_, err := r.svc.DeleteAgentRuntime(ctx, &bedrockagentcorecontrol.DeleteAgentRuntimeInput{
+	// Delete custom endpoints first, since a runtime with endpoints cannot be deleted.
+	pending, err := r.removeEndpoints(ctx)
+	if err != nil {
+		return err
+	}
+
+	if pending > 0 {
+		return liberrors.ErrHoldResource(fmt.Sprintf("waiting for %d endpoint(s) to be deleted", pending))
+	}
+
+	_, err = r.svc.DeleteAgentRuntime(ctx, &bedrockagentcorecontrol.DeleteAgentRuntimeInput{
 		AgentRuntimeId: r.AgentRuntimeID,
 	})
 
 	return err
+}
+
+// removeEndpoints deletes custom endpoints and returns how many still exist.
+func (r *BedrockAgentCoreAgentRuntime) removeEndpoints(ctx context.Context) (int, error) {
+	pending := 0
+
+	params := &bedrockagentcorecontrol.ListAgentRuntimeEndpointsInput{
+		AgentRuntimeId: r.AgentRuntimeID,
+		MaxResults:     aws.Int32(100),
+	}
+
+	paginator := bedrockagentcorecontrol.NewListAgentRuntimeEndpointsPaginator(r.svc, params)
+
+	for paginator.HasMorePages() {
+		resp, err := paginator.NextPage(ctx)
+		if err != nil {
+			return 0, err
+		}
+
+		for _, endpoint := range resp.RuntimeEndpoints {
+			if ptr.ToString(endpoint.Name) == defaultAgentRuntimeEndpointName {
+				continue
+			}
+
+			if endpoint.Status == agentcoretypes.AgentRuntimeEndpointStatusDeleting {
+				pending++
+				continue
+			}
+
+			_, err := r.svc.DeleteAgentRuntimeEndpoint(ctx, &bedrockagentcorecontrol.DeleteAgentRuntimeEndpointInput{
+				AgentRuntimeId: r.AgentRuntimeID,
+				EndpointName:   endpoint.Name,
+			})
+			if err != nil {
+				var notFound *agentcoretypes.ResourceNotFoundException
+				if errors.As(err, &notFound) {
+					continue
+				}
+				return 0, err
+			}
+
+			pending++
+		}
+	}
+
+	return pending, nil
 }
 
 // Filter skips a runtime that a harness owns. AWS will not delete it directly; it goes
