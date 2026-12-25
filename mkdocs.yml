@@ -322,6 +322,7 @@ nav:
     - EC2 Key Pair: resources/ec2-key-pair.md
     - EC2 Launch Template: resources/ec2-launch-template.md
     - EC2 Local Gateway Route Table VPC Association: resources/ec2-local-gateway-route-table-vpc-association.md
+    - EC2 Managed Prefix List: resources/ec2-managed-prefix-list.md
     - EC2 Nat Gateway: resources/ec2-nat-gateway.md
     - EC2 Network Acl: resources/ec2-network-acl.md
     - EC2 Network Interface: resources/ec2-network-interface.md
