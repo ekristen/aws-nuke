@@ -137,6 +137,14 @@ nav:
     - Amp Scraper: resources/amp-scraper.md
     - Amp Workspace: resources/amp-workspace.md
     - Amplify App: resources/amplify-app.md
+    - Amplify Gen 3App: resources/amplify-gen-3app.md
+    - Amplify Gen 3Domain Association: resources/amplify-gen-3domain-association.md
+    - Amplify Gen 3Environment: resources/amplify-gen-3environment.md
+    - Amplify Gen 3Git Connection: resources/amplify-gen-3git-connection.md
+    - Amplify Gen 3Integration Configuration: resources/amplify-gen-3integration-configuration.md
+    - Amplify Gen 3Integration Connection: resources/amplify-gen-3integration-connection.md
+    - Amplify Gen 3Network Connector: resources/amplify-gen-3network-connector.md
+    - Amplify Gen 3Source Upload: resources/amplify-gen-3source-upload.md
     - Api Gateway Api Key: resources/api-gateway-api-key.md
     - Api Gateway Client Certificate: resources/api-gateway-client-certificate.md
     - Api Gateway Domain Name: resources/api-gateway-domain-name.md

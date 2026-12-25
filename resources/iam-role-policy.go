@@ -25,6 +25,11 @@ func init() {
 		Scope:    nuke.Account,
 		Resource: &IAMRolePolicy{},
 		Lister:   &IAMRolePolicyLister{},
+		DependsOn: []string{
+			// Amplify Gen 3 removes a network connector's ENIs through the connector's IAM role while it
+			// deletes the connector. Deleting the role or its policies first leaves those ENIs behind.
+			AmplifyGen3NetworkConnectorResource,
+		},
 	})
 }
 
