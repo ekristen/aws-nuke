@@ -3,11 +3,13 @@ package resources
 import (
 	"context"
 
-	"github.com/aws/aws-sdk-go/aws"         //nolint:staticcheck
-	"github.com/aws/aws-sdk-go/service/ssm" //nolint:staticcheck
+	"github.com/aws/aws-sdk-go/aws"                  //nolint:staticcheck
+	"github.com/aws/aws-sdk-go/service/ssm"          //nolint:staticcheck
+	"github.com/aws/aws-sdk-go/service/ssm/ssmiface" //nolint:staticcheck
 
 	"github.com/ekristen/libnuke/pkg/registry"
 	"github.com/ekristen/libnuke/pkg/resource"
+	"github.com/ekristen/libnuke/pkg/types"
 
 	"github.com/ekristen/aws-nuke/v3/pkg/nuke"
 )
@@ -28,7 +30,10 @@ type SSMMaintenanceWindowLister struct{}
 func (l *SSMMaintenanceWindowLister) List(_ context.Context, o interface{}) ([]resource.Resource, error) {
 	opts := o.(*nuke.ListerOpts)
 
-	svc := ssm.New(opts.Session)
+	return listSSMMaintenanceWindows(ssm.New(opts.Session))
+}
+
+func listSSMMaintenanceWindows(svc ssmiface.SSMAPI) ([]resource.Resource, error) {
 	resources := make([]resource.Resource, 0)
 
 	params := &ssm.DescribeMaintenanceWindowsInput{
@@ -42,9 +47,19 @@ func (l *SSMMaintenanceWindowLister) List(_ context.Context, o interface{}) ([]r
 		}
 
 		for _, windowIdentity := range output.WindowIdentities {
+			tagResp, tagErr := svc.ListTagsForResource(&ssm.ListTagsForResourceInput{
+				ResourceId:   windowIdentity.WindowId,
+				ResourceType: aws.String(ssm.ResourceTypeForTaggingMaintenanceWindow),
+			})
+			if tagErr != nil {
+				return nil, tagErr
+			}
+
 			resources = append(resources, &SSMMaintenanceWindow{
-				svc: svc,
-				ID:  windowIdentity.WindowId,
+				svc:  svc,
+				ID:   windowIdentity.WindowId,
+				Name: windowIdentity.Name,
+				tags: tagResp.TagList,
 			})
 		}
 
@@ -59,8 +74,21 @@ func (l *SSMMaintenanceWindowLister) List(_ context.Context, o interface{}) ([]r
 }
 
 type SSMMaintenanceWindow struct {
-	svc *ssm.SSM
-	ID  *string
+	svc  ssmiface.SSMAPI
+	ID   *string
+	Name *string
+	tags []*ssm.Tag
+}
+
+func (f *SSMMaintenanceWindow) Properties() types.Properties {
+	properties := types.NewProperties()
+	for _, tag := range f.tags {
+		properties.SetTag(tag.Key, tag.Value)
+	}
+	properties.
+		Set("ID", f.ID).
+		Set("Name", f.Name)
+	return properties
 }
 
 func (f *SSMMaintenanceWindow) Remove(_ context.Context) error {
