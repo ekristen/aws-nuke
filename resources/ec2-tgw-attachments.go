@@ -3,6 +3,9 @@ package resources
 import (
 	"context"
 	"fmt"
+	"strings"
+
+	"github.com/gotidy/ptr"
 
 	"github.com/aws/aws-sdk-go/service/ec2" //nolint:staticcheck
 
@@ -65,21 +68,34 @@ type EC2TGWAttachment struct {
 }
 
 func (e *EC2TGWAttachment) Remove(_ context.Context) error {
-	if *e.tgwa.ResourceType == "VPN" {
-		// This will get deleted as part of EC2VPNConnection, there is no API
-		// as part of TGW to delete VPN attachments.
-		return fmt.Errorf("VPN attachment")
-	}
-	params := &ec2.DeleteTransitGatewayVpcAttachmentInput{
-		TransitGatewayAttachmentId: e.tgwa.TransitGatewayAttachmentId,
+	if e.tgwa == nil || e.tgwa.ResourceType == nil {
+		return fmt.Errorf("missing transit gateway attachment ResourceType")
 	}
 
-	_, err := e.svc.DeleteTransitGatewayVpcAttachment(params)
-	if err != nil {
+	resourceType := *e.tgwa.ResourceType
+	if strings.EqualFold(resourceType, ec2.TransitGatewayAttachmentResourceTypeVpn) {
+		return fmt.Errorf("VPN attachment is deleted by %s", EC2VPNConnectionResource)
+	}
+
+	switch resourceType {
+	case ec2.TransitGatewayAttachmentResourceTypeVpc:
+		_, err := e.svc.DeleteTransitGatewayVpcAttachment(&ec2.DeleteTransitGatewayVpcAttachmentInput{
+			TransitGatewayAttachmentId: e.tgwa.TransitGatewayAttachmentId,
+		})
 		return err
+	case ec2.TransitGatewayAttachmentResourceTypePeering:
+		_, err := e.svc.DeleteTransitGatewayPeeringAttachment(&ec2.DeleteTransitGatewayPeeringAttachmentInput{
+			TransitGatewayAttachmentId: e.tgwa.TransitGatewayAttachmentId,
+		})
+		return err
+	case ec2.TransitGatewayAttachmentResourceTypeConnect:
+		_, err := e.svc.DeleteTransitGatewayConnect(&ec2.DeleteTransitGatewayConnectInput{
+			TransitGatewayAttachmentId: e.tgwa.TransitGatewayAttachmentId,
+		})
+		return err
+	default:
+		return fmt.Errorf("unsupported transit gateway attachment ResourceType %q", resourceType)
 	}
-
-	return nil
 }
 
 func (e *EC2TGWAttachment) Filter() error {
@@ -100,5 +116,5 @@ func (e *EC2TGWAttachment) Properties() types.Properties {
 }
 
 func (e *EC2TGWAttachment) String() string {
-	return fmt.Sprintf("%s(%s)", *e.tgwa.TransitGatewayAttachmentId, *e.tgwa.ResourceType)
+	return fmt.Sprintf("%s(%s)", *e.tgwa.TransitGatewayAttachmentId, ptr.ToString(e.tgwa.ResourceType))
 }
