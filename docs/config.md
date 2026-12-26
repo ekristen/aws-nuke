@@ -205,6 +205,17 @@ Settings are a map of resource types to their settings configuration. This allow
 resources. If a resource has a setting alternative, and you'd like to use its behavior, then you can specify the resource
 type in the `settings` section.
 
+For example, to start a stopped [RDSDBCluster](./resources/rdsdb-cluster.md) before deleting it, enable
+`StartClusterToDelete`. AWS Nuke waits until the cluster is available before disabling deletion protection and deleting
+the cluster. Starting a cluster can incur charges, so this setting defaults to `false`. The
+[RDSInstance](./resources/rds-instance.md) setting of the same name applies separately to instance removal.
+
+```yaml
+settings:
+  RDSDBCluster:
+    StartClusterToDelete: true
+```
+
 ## Global Presets
 
 To read more on global presets, see the [Presets](./config-presets.md) documentation.
