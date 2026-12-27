@@ -4,53 +4,53 @@ go 1.26.1
 
 require (
 	github.com/aws/aws-sdk-go v1.55.8
-	github.com/aws/aws-sdk-go-v2 v1.47.0
-	github.com/aws/aws-sdk-go-v2/config v1.28.11
-	github.com/aws/aws-sdk-go-v2/credentials v1.17.71
-	github.com/aws/aws-sdk-go-v2/service/amp v1.36.0
-	github.com/aws/aws-sdk-go-v2/service/apigateway v1.28.12
-	github.com/aws/aws-sdk-go-v2/service/appsync v1.42.3
-	github.com/aws/aws-sdk-go-v2/service/bedrock v1.64.0
-	github.com/aws/aws-sdk-go-v2/service/bedrockagentcorecontrol v1.68.0
-	github.com/aws/aws-sdk-go-v2/service/cloudfront v1.44.12
-	github.com/aws/aws-sdk-go-v2/service/cloudwatchlogs v1.65.0
-	github.com/aws/aws-sdk-go-v2/service/comprehend v1.40.17
-	github.com/aws/aws-sdk-go-v2/service/docdb v1.41.7
-	github.com/aws/aws-sdk-go-v2/service/docdbelastic v1.15.5
-	github.com/aws/aws-sdk-go-v2/service/dsql v1.1.2
-	github.com/aws/aws-sdk-go-v2/service/ec2 v1.239.0
-	github.com/aws/aws-sdk-go-v2/service/ecs v1.80.0
-	github.com/aws/aws-sdk-go-v2/service/efs v1.35.4
-	github.com/aws/aws-sdk-go-v2/service/eks v1.74.10
-	github.com/aws/aws-sdk-go-v2/service/emrserverless v1.31.0
-	github.com/aws/aws-sdk-go-v2/service/entityresolution v1.36.0
-	github.com/aws/aws-sdk-go-v2/service/fis v1.44.0
-	github.com/aws/aws-sdk-go-v2/service/iam v1.38.10
-	github.com/aws/aws-sdk-go-v2/service/inspector2 v1.44.12
-	github.com/aws/aws-sdk-go-v2/service/lakeformation v1.46.6
-	github.com/aws/aws-sdk-go-v2/service/lambda v1.88.5
-	github.com/aws/aws-sdk-go-v2/service/mgn v1.37.6
-	github.com/aws/aws-sdk-go-v2/service/neptunegraph v1.17.6
-	github.com/aws/aws-sdk-go-v2/service/networkfirewall v1.53.0
-	github.com/aws/aws-sdk-go-v2/service/qbusiness v1.34.8
-	github.com/aws/aws-sdk-go-v2/service/ram v1.34.19
-	github.com/aws/aws-sdk-go-v2/service/route53profiles v1.4.17
-	github.com/aws/aws-sdk-go-v2/service/route53resolver v1.41.5
-	github.com/aws/aws-sdk-go-v2/service/s3 v1.97.3
-	github.com/aws/aws-sdk-go-v2/service/s3control v1.52.7
-	github.com/aws/aws-sdk-go-v2/service/s3files v1.0.3
-	github.com/aws/aws-sdk-go-v2/service/s3tables v1.15.1
-	github.com/aws/aws-sdk-go-v2/service/s3vectors v1.4.10
-	github.com/aws/aws-sdk-go-v2/service/sagemaker v1.279.0
-	github.com/aws/aws-sdk-go-v2/service/securityhub v1.82.0
-	github.com/aws/aws-sdk-go-v2/service/shield v1.34.25
-	github.com/aws/aws-sdk-go-v2/service/sqs v1.42.25
-	github.com/aws/aws-sdk-go-v2/service/ssmquicksetup v1.3.10
-	github.com/aws/aws-sdk-go-v2/service/sts v1.34.1
-	github.com/aws/aws-sdk-go-v2/service/textract v1.40.22
-	github.com/aws/aws-sdk-go-v2/service/timestreaminfluxdb v1.20.6
-	github.com/aws/aws-sdk-go-v2/service/transfer v1.55.5
-	github.com/aws/smithy-go v1.28.1
+	github.com/aws/aws-sdk-go-v2 v1.51.2
+	github.com/aws/aws-sdk-go-v2/config v1.34.3
+	github.com/aws/aws-sdk-go-v2/credentials v1.22.3
+	github.com/aws/aws-sdk-go-v2/service/amp v1.57.3
+	github.com/aws/aws-sdk-go-v2/service/apigateway v1.55.3
+	github.com/aws/aws-sdk-go-v2/service/appsync v1.64.3
+	github.com/aws/aws-sdk-go-v2/service/bedrock v1.77.3
+	github.com/aws/aws-sdk-go-v2/service/bedrockagentcorecontrol v1.91.0
+	github.com/aws/aws-sdk-go-v2/service/cloudfront v1.81.1
+	github.com/aws/aws-sdk-go-v2/service/cloudwatchlogs v1.96.1
+	github.com/aws/aws-sdk-go-v2/service/comprehend v1.52.3
+	github.com/aws/aws-sdk-go-v2/service/docdb v1.61.3
+	github.com/aws/aws-sdk-go-v2/service/docdbelastic v1.32.3
+	github.com/aws/aws-sdk-go-v2/service/dsql v1.28.0
+	github.com/aws/aws-sdk-go-v2/service/ec2 v1.358.0
+	github.com/aws/aws-sdk-go-v2/service/ecs v1.109.2
+	github.com/aws/aws-sdk-go-v2/service/efs v1.55.3
+	github.com/aws/aws-sdk-go-v2/service/eks v1.108.3
+	github.com/aws/aws-sdk-go-v2/service/emrserverless v1.55.3
+	github.com/aws/aws-sdk-go-v2/service/entityresolution v1.40.3
+	github.com/aws/aws-sdk-go-v2/service/fis v1.48.3
+	github.com/aws/aws-sdk-go-v2/service/iam v1.72.3
+	github.com/aws/aws-sdk-go-v2/service/inspector2 v1.68.3
+	github.com/aws/aws-sdk-go-v2/service/lakeformation v1.62.3
+	github.com/aws/aws-sdk-go-v2/service/lambda v1.122.2
+	github.com/aws/aws-sdk-go-v2/service/mgn v1.61.3
+	github.com/aws/aws-sdk-go-v2/service/neptunegraph v1.34.3
+	github.com/aws/aws-sdk-go-v2/service/networkfirewall v1.84.3
+	github.com/aws/aws-sdk-go-v2/service/qbusiness v1.45.3
+	github.com/aws/aws-sdk-go-v2/service/ram v1.48.3
+	github.com/aws/aws-sdk-go-v2/service/route53profiles v1.21.3
+	github.com/aws/aws-sdk-go-v2/service/route53resolver v1.57.4
+	github.com/aws/aws-sdk-go-v2/service/s3 v1.119.3
+	github.com/aws/aws-sdk-go-v2/service/s3control v1.84.3
+	github.com/aws/aws-sdk-go-v2/service/s3files v1.13.3
+	github.com/aws/aws-sdk-go-v2/service/s3tables v1.31.3
+	github.com/aws/aws-sdk-go-v2/service/s3vectors v1.21.3
+	github.com/aws/aws-sdk-go-v2/service/sagemaker v1.302.0
+	github.com/aws/aws-sdk-go-v2/service/securityhub v1.92.1
+	github.com/aws/aws-sdk-go-v2/service/shield v1.46.3
+	github.com/aws/aws-sdk-go-v2/service/sqs v1.55.3
+	github.com/aws/aws-sdk-go-v2/service/ssmquicksetup v1.19.4
+	github.com/aws/aws-sdk-go-v2/service/sts v1.57.3
+	github.com/aws/aws-sdk-go-v2/service/textract v1.53.3
+	github.com/aws/aws-sdk-go-v2/service/timestreaminfluxdb v1.35.3
+	github.com/aws/aws-sdk-go-v2/service/transfer v1.88.3
+	github.com/aws/smithy-go v1.32.0
 	github.com/ekristen/libnuke v1.3.0
 	github.com/fatih/color v1.19.0
 	github.com/golang/mock v1.6.0
@@ -68,18 +68,19 @@ require (
 )
 
 require (
-	github.com/aws/aws-sdk-go-v2/aws/protocol/eventstream v1.7.10 // indirect
-	github.com/aws/aws-sdk-go-v2/feature/ec2/imds v1.16.33 // indirect
-	github.com/aws/aws-sdk-go-v2/internal/configsources v1.5.3 // indirect
-	github.com/aws/aws-sdk-go-v2/internal/endpoints/v2 v2.8.3 // indirect
+	github.com/aws/aws-sdk-go-v2/aws/protocol/eventstream v1.8.2 // indirect
+	github.com/aws/aws-sdk-go-v2/feature/ec2/imds v1.20.17 // indirect
+	github.com/aws/aws-sdk-go-v2/internal/configsources v1.5.20 // indirect
+	github.com/aws/aws-sdk-go-v2/internal/endpoints/v2 v2.8.20 // indirect
 	github.com/aws/aws-sdk-go-v2/internal/ini v1.8.1 // indirect
-	github.com/aws/aws-sdk-go-v2/internal/v4a v1.4.22 // indirect
-	github.com/aws/aws-sdk-go-v2/service/internal/accept-encoding v1.13.7 // indirect
-	github.com/aws/aws-sdk-go-v2/service/internal/checksum v1.9.13 // indirect
-	github.com/aws/aws-sdk-go-v2/service/internal/presigned-url v1.13.21 // indirect
-	github.com/aws/aws-sdk-go-v2/service/internal/s3shared v1.19.21 // indirect
-	github.com/aws/aws-sdk-go-v2/service/sso v1.25.6 // indirect
-	github.com/aws/aws-sdk-go-v2/service/ssooidc v1.30.4 // indirect
+	github.com/aws/aws-sdk-go-v2/internal/v4a v1.5.20 // indirect
+	github.com/aws/aws-sdk-go-v2/service/internal/accept-encoding v1.13.32 // indirect
+	github.com/aws/aws-sdk-go-v2/service/internal/checksum v1.11.21 // indirect
+	github.com/aws/aws-sdk-go-v2/service/internal/presigned-url v1.14.20 // indirect
+	github.com/aws/aws-sdk-go-v2/service/internal/s3shared v1.21.2 // indirect
+	github.com/aws/aws-sdk-go-v2/service/signin v1.16.3 // indirect
+	github.com/aws/aws-sdk-go-v2/service/sso v1.41.3 // indirect
+	github.com/aws/aws-sdk-go-v2/service/ssooidc v1.46.3 // indirect
 	github.com/benbjohnson/clock v1.3.0 // indirect
 	github.com/davecgh/go-spew v1.1.1 // indirect
 	github.com/jmespath/go-jmespath v0.4.0 // indirect
