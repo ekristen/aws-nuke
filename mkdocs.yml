@@ -249,6 +249,7 @@ nav:
     - Code Artifact Repository: resources/code-artifact-repository.md
     - Code Build Build Batch: resources/code-build-build-batch.md
     - Code Build Build: resources/code-build-build.md
+    - Code Build Fleet: resources/codebuild-fleet.md
     - Code Build Project: resources/code-build-project.md
     - Code Build Report Group: resources/code-build-report-group.md
     - Code Build Report: resources/code-build-report.md
