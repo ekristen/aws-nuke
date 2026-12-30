@@ -26,6 +26,7 @@ func init() {
 		Lister:   &EC2SecurityGroupLister{},
 		DependsOn: []string{
 			ELBv2Resource,
+			ELBProxyResource,
 			EC2DefaultSecurityGroupRuleResource,
 		},
 	})

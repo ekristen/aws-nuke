@@ -352,6 +352,7 @@ nav:
     - EKS Cluster: resources/eks-cluster.md
     - EKS Fargate Profile: resources/eks-fargate-profile.md
     - EKS Nodegroup: resources/eks-nodegroup.md
+    - ELB Proxy: resources/elb-proxy.md
     - ELB: resources/elb.md
     - ELBv2 Listener Rule: resources/elbv2-listener-rule.md
     - ELBv2 Target Group: resources/elbv2-target-group.md

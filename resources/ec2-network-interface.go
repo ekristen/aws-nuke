@@ -26,6 +26,9 @@ func init() {
 		Scope:    nuke.Account,
 		Resource: &EC2NetworkInterface{},
 		Lister:   &EC2NetworkInterfaceLister{},
+		DependsOn: []string{
+			ELBProxyResource,
+		},
 	})
 }
 

@@ -20,6 +20,9 @@ func init() {
 		Scope:    nuke.Account,
 		Resource: &EC2Address{},
 		Lister:   &EC2AddressLister{},
+		DependsOn: []string{
+			ELBProxyResource,
+		},
 	})
 }
 
