@@ -1,0 +1,35 @@
+/* Toy locks: padlock badges on locked things, the anchored lock and unlock panels, the hold button. */
+.tl-locked { position: relative; cursor: not-allowed !important; outline: 1px dashed color-mix(in srgb, var(--acc) 70%, transparent); outline-offset: 2px; }
+.tl-locked > *:not(.tl-pop) { opacity: .72; }
+.tl-locked::after, .tl-open::after { content: ""; position: absolute; top: -7px; right: -7px; width: 18px; height: 18px; border-radius: 50%; z-index: 4; pointer-events: none;
+  background: var(--acc) center / 12px 12px no-repeat; box-shadow: 0 0 0 2px var(--bg), 0 0 10px var(--glow, #ffb00088);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23120d00' stroke-width='2.6' stroke-linecap='round'%3E%3Crect x='5' y='11' width='14' height='10' rx='2'/%3E%3Cpath d='M8 11V7a4 4 0 018 0v4'/%3E%3C/svg%3E"); }
+.tl-open::after { background-color: var(--outline);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23120d00' stroke-width='2.6' stroke-linecap='round'%3E%3Crect x='5' y='11' width='14' height='10' rx='2'/%3E%3Cpath d='M8 11V7a4 4 0 017.5-2'/%3E%3C/svg%3E"); }
+input.tl-locked, select.tl-locked, textarea.tl-locked { background-image: linear-gradient(90deg, transparent calc(100% - 26px), var(--acc-c) 0); }
+.tabstrip .tab.tl-locked .tlbl::before, .nav.tl-locked span::before { content: "🔒 "; font-size: .85em; }
+
+.tl-pop { position: fixed; z-index: 90; width: min(380px, calc(100vw - 16px)); max-height: calc(100vh - 16px); overflow: auto; padding: 14px; border-radius: 16px;
+  background: rgba(18,14,12,.96); border: 1px solid var(--acc); box-shadow: 0 18px 50px rgba(0,0,0,.6), 0 0 18px var(--glow, #ffb00055); backdrop-filter: blur(20px); color: var(--on); }
+:root.light .tl-pop { background: #fff; }
+.tl-panel { gap: 10px; }
+.tl-panel .row.tight { align-items: center; gap: 8px; }
+.tl-honest { margin: 0; padding: 8px 10px; border-radius: 8px; font-size: 13px; background: rgba(255,255,255,.06); border-left: 3px solid var(--outline); }
+.tl-recover { margin: 0; }
+.tl-path { word-break: break-all; user-select: all; }
+.tl-pad { max-width: 240px; }
+.tl-pad button { min-height: 44px; }
+
+.tl-hold { position: relative; overflow: hidden; width: 100%; min-height: 52px; --p: 0; }
+.tl-hold .tl-fill { position: absolute; inset: 0; background: rgba(0,0,0,.28); transform-origin: left; transform: scaleX(var(--p)); pointer-events: none; }
+.tl-hold.tl-holding { filter: brightness(1.12); }
+.tl-hold.tl-done { background: var(--ok, #3cdc8c); }
+.tl-hold > *:not(.tl-fill) { position: relative; }
+
+.tl-manage { gap: 10px; }
+.tl-list { display: flex; flex-direction: column; gap: 6px; }
+.tl-row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--line); }
+.tl-pad-ic { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: var(--acc); color: var(--on-acc); flex: none; }
+.tl-pad-ic.open { background: transparent; color: var(--outline); border: 2px dashed var(--outline); }
+.ctxmenu .mi .kbd { margin-left: 16px; white-space: nowrap; }
+@media (prefers-reduced-motion: reduce) { .tl-hold.tl-holding { filter: none; } }

@@ -1,0 +1,12 @@
+{
+  "manifestVersion": 1,
+  "id": "cost-hints",
+  "name": "Cost hints",
+  "version": "1.0.0",
+  "description": "Flags resources in a dry-run plan that usually cost the most to leave running, such as NAT gateways, databases, Kubernetes clusters and search domains. Uses a table inside the extension; it never goes online.",
+  "author": "Material AWS Nuke",
+  "entry": { "command": "node", "args": ["main.js"] },
+  "hooks": ["plan.review"],
+  "permissions": ["read-plan"],
+  "timeoutMs": 5000
+}

@@ -1,0 +1,13 @@
+{
+  "manifestVersion": 1,
+  "id": "markdown-summary",
+  "name": "Markdown summary",
+  "version": "1.0.0",
+  "description": "Writes a Markdown summary of run results: counts by state, the busiest regions and resource types, and a table per type. It can also save results as a Markdown report file.",
+  "author": "Material AWS Nuke",
+  "entry": { "command": "node", "args": ["main.js"] },
+  "hooks": ["results.summary", "export.format"],
+  "permissions": ["read-results", "add-export"],
+  "exports": [{ "id": "markdown-report", "label": "Markdown report", "extension": "md", "mime": "text/markdown" }],
+  "timeoutMs": 5000
+}

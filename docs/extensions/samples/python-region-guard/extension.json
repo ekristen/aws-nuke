@@ -1,0 +1,12 @@
+{
+  "manifestVersion": 1,
+  "id": "sample-region-guard",
+  "name": "Region guard (Python sample)",
+  "version": "1.0.0",
+  "description": "Sample extension: warns when the cleanup config selects regions outside a short allowed list kept in the program.",
+  "author": "Material AWS Nuke samples",
+  "entry": { "command": "python3", "args": ["main.py"] },
+  "hooks": ["config.lint"],
+  "permissions": ["read-config"],
+  "timeoutMs": 5000
+}
