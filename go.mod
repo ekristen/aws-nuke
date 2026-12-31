@@ -18,6 +18,7 @@ require (
 	github.com/aws/aws-sdk-go-v2/service/cloudwatchlogs v1.65.0
 	github.com/aws/aws-sdk-go-v2/service/codebuild v1.33.0
 	github.com/aws/aws-sdk-go-v2/service/comprehend v1.40.17
+	github.com/aws/aws-sdk-go-v2/service/continuum v1.3.0
 	github.com/aws/aws-sdk-go-v2/service/credentialbrokercontrol v1.2.0
 	github.com/aws/aws-sdk-go-v2/service/docdb v1.41.7
 	github.com/aws/aws-sdk-go-v2/service/docdbelastic v1.15.5
