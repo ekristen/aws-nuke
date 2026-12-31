@@ -44,9 +44,20 @@ func (l *GlobalAcceleratorLister) List(_ context.Context, o interface{}) ([]reso
 		}
 
 		for _, accelerator := range output.Accelerators {
+			var tags []*globalaccelerator.Tag
+			tagsOutput, err := svc.ListTagsForResource(&globalaccelerator.ListTagsForResourceInput{
+				ResourceArn: accelerator.AcceleratorArn,
+			})
+			if err != nil {
+				opts.Logger.WithError(err).Warn("unable to list tags for global accelerator")
+			} else {
+				tags = tagsOutput.Tags
+			}
+
 			resources = append(resources, &GlobalAccelerator{
-				svc: svc,
-				ARN: accelerator.AcceleratorArn,
+				svc:  svc,
+				ARN:  accelerator.AcceleratorArn,
+				Tags: tags,
 			})
 		}
 
@@ -62,8 +73,9 @@ func (l *GlobalAcceleratorLister) List(_ context.Context, o interface{}) ([]reso
 
 // GlobalAccelerator model
 type GlobalAccelerator struct {
-	svc *globalaccelerator.GlobalAccelerator
-	ARN *string
+	svc  *globalaccelerator.GlobalAccelerator
+	ARN  *string                  `description:"The ARN of the accelerator"`
+	Tags []*globalaccelerator.Tag `description:"The tags associated with the accelerator"`
 }
 
 // Remove resource
@@ -92,9 +104,7 @@ func (ga *GlobalAccelerator) Remove(_ context.Context) error {
 
 // Properties definition
 func (ga *GlobalAccelerator) Properties() types.Properties {
-	properties := types.NewProperties()
-	properties.Set("ARN", ga.ARN)
-	return properties
+	return types.NewPropertiesFromStruct(ga)
 }
 
 // String representation
