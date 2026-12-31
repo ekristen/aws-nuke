@@ -38,12 +38,12 @@ func (l *S3MultipartUploadLister) List(ctx context.Context, o interface{}) ([]re
 	}
 
 	for _, bucket := range buckets {
-		params := &s3.ListMultipartUploadsInput{
+		paginator := s3.NewListMultipartUploadsPaginator(svc, &s3.ListMultipartUploadsInput{
 			Bucket: bucket.Name,
-		}
+		})
 
-		for {
-			resp, err := svc.ListMultipartUploads(ctx, params)
+		for paginator.HasMorePages() {
+			resp, err := paginator.NextPage(ctx)
 			if err != nil {
 				return nil, err
 			}
@@ -60,13 +60,6 @@ func (l *S3MultipartUploadLister) List(ctx context.Context, o interface{}) ([]re
 					UploadID: upload.UploadId,
 				})
 			}
-
-			if *resp.IsTruncated {
-				params.KeyMarker = resp.NextKeyMarker
-				continue
-			}
-
-			break
 		}
 	}
 
