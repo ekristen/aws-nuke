@@ -359,22 +359,31 @@ func (r *CloudFormationStack) doRemove() error { //nolint:gocyclo
 			*r.Name, ptr.ToString(stack.StackStatusReason))
 		// This means the CFS has undetectable resources.
 		// In order to move on with nuking, we retain them in the deletion.
-		retainableResources, err := r.svc.ListStackResources(&cloudformation.ListStackResourcesInput{
+		retain := make([]*string, 0)
+		listInput := &cloudformation.ListStackResourcesInput{
 			StackName: r.Name,
-		})
-		if err != nil {
-			return err
 		}
 
-		retain := make([]*string, 0)
-
-		for _, res := range retainableResources.StackResourceSummaries {
-			if *res.ResourceStatus != cloudformation.ResourceStatusDeleteComplete {
-				retain = append(retain, res.LogicalResourceId)
-				r.logger.Infof("CloudFormationStack stackName=%s retaining resource %s (type=%s, status=%s, reason=%s)",
-					*r.Name, ptr.ToString(res.LogicalResourceId), ptr.ToString(res.ResourceType),
-					ptr.ToString(res.ResourceStatus), ptr.ToString(res.ResourceStatusReason))
+		for {
+			retainableResources, err := r.svc.ListStackResources(listInput)
+			if err != nil {
+				return err
 			}
+
+			for _, res := range retainableResources.StackResourceSummaries {
+				if *res.ResourceStatus != cloudformation.ResourceStatusDeleteComplete {
+					retain = append(retain, res.LogicalResourceId)
+					r.logger.Infof("CloudFormationStack stackName=%s retaining resource %s (type=%s, status=%s, reason=%s)",
+						*r.Name, ptr.ToString(res.LogicalResourceId), ptr.ToString(res.ResourceType),
+						ptr.ToString(res.ResourceStatus), ptr.ToString(res.ResourceStatusReason))
+				}
+			}
+
+			if retainableResources.NextToken == nil {
+				break
+			}
+
+			listInput.NextToken = retainableResources.NextToken
 		}
 
 		deleteInput := &cloudformation.DeleteStackInput{
