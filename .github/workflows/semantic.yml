@@ -39,7 +39,8 @@ jobs:
           GITHUB_TOKEN: ${{ steps.generate_token.outputs.token }}
         run: |
           npx \
-            -p @semantic-release/commit-analyzer \
-            -p @semantic-release/release-notes-generator \
-            -p @semantic-release/github \
+            -p semantic-release@26.0.3 \
+            -p @semantic-release/commit-analyzer@14.0.0 \
+            -p @semantic-release/release-notes-generator@15.0.1 \
+            -p @semantic-release/github@13.0.2 \
             semantic-release
