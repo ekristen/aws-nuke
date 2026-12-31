@@ -133,6 +133,11 @@ nav:
     - AWS Transfer Workflow: resources/aws-transfer-workflow.md
     - Access Analyzer Archive Rule: resources/access-analyzer-archive-rule.md
     - Access Analyzer: resources/access-analyzer.md
+    - Agent Registry Auto Detection: resources/agent-registry-auto-detection.md
+    - Agent Registry Publisher Association: resources/agent-registry-publisher-association.md
+    - Agent Registry Publisher: resources/agent-registry-publisher.md
+    - Agent Registry Registry Record: resources/agent-registry-registry-record.md
+    - Agent Registry Registry: resources/agent-registry-registry.md
     - Amg Workspace: resources/amg-workspace.md
     - Amp Scraper: resources/amp-scraper.md
     - Amp Workspace: resources/amp-workspace.md

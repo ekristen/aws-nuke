@@ -1,12 +1,18 @@
 package resources
 
 import (
+	"context"
 	"testing"
 
 	"github.com/gotidy/ptr"
 	"github.com/stretchr/testify/assert"
+	"go.uber.org/mock/gomock"
 
+	"github.com/aws/aws-sdk-go-v2/service/agentregistrycontrol"
+	agentregistrytypes "github.com/aws/aws-sdk-go-v2/service/agentregistrycontrol/types"
 	agentcoretypes "github.com/aws/aws-sdk-go-v2/service/bedrockagentcorecontrol/types"
+
+	"github.com/ekristen/aws-nuke/v3/mocks/mock_agentregistrycontrol"
 )
 
 func Test_BedrockAgentCore_HarnessesSupportedInRegion(t *testing.T) {
@@ -120,4 +126,76 @@ func Test_BedrockAgentCore_HarnessManagedResources_DeletingHarnessKeepsRuntime(t
 	a.Equal(map[string]string{
 		"harness_harness_7j4xv-5FLyDRBKrp": "harness_7j4xv-VgVWqqFI79",
 	}, managed.AgentRuntimes)
+}
+
+// Registries now live in AWS Agent Registry, which names the workload identity it creates after the registry,
+// so those identities have to be recognized as owned too.
+func Test_Mock_BedrockAgentCore_AgentRegistryWorkloadIdentities(t *testing.T) {
+	a := assert.New(t)
+	ctrl := gomock.NewController(t)
+	defer ctrl.Finish()
+
+	mockSvc := mock_agentregistrycontrol.NewMockAgentRegistryAPI(ctrl)
+
+	gomock.InOrder(
+		mockSvc.EXPECT().
+			ListRegistries(gomock.Any(), gomock.Eq(&agentregistrycontrol.ListRegistriesInput{
+				MaxResults: ptr.Int32(100),
+			}), gomock.Any()).
+			Return(&agentregistrycontrol.ListRegistriesOutput{
+				Registries: []agentregistrytypes.RegistrySummary{
+					{RegistryId: ptr.String("reg-1")},
+					{RegistryId: nil},
+				},
+				NextToken: ptr.String("page-2"),
+			}, nil),
+		mockSvc.EXPECT().
+			ListRegistries(gomock.Any(), gomock.Eq(&agentregistrycontrol.ListRegistriesInput{
+				MaxResults: ptr.Int32(100),
+				NextToken:  ptr.String("page-2"),
+			}), gomock.Any()).
+			Return(&agentregistrycontrol.ListRegistriesOutput{
+				Registries: []agentregistrytypes.RegistrySummary{
+					{RegistryId: ptr.String("reg-2")},
+				},
+			}, nil),
+	)
+
+	owners := map[string]string{
+		"runtime-identity": "agent runtime runtime-1",
+	}
+
+	addAgentRegistryWorkloadIdentities(context.TODO(), mockSvc, testListerOpts.Logger, owners)
+
+	a.Equal(map[string]string{
+		"runtime-identity": "agent runtime runtime-1",
+		"registry-reg-1":   "agent registry reg-1",
+		"registry-reg-2":   "agent registry reg-2",
+	}, owners)
+}
+
+// The probe is best effort: a listing failure keeps what was found and treats the rest as standalone.
+func Test_Mock_BedrockAgentCore_AgentRegistryWorkloadIdentitiesListError(t *testing.T) {
+	a := assert.New(t)
+	ctrl := gomock.NewController(t)
+	defer ctrl.Finish()
+
+	mockSvc := mock_agentregistrycontrol.NewMockAgentRegistryAPI(ctrl)
+
+	gomock.InOrder(
+		mockSvc.EXPECT().
+			ListRegistries(gomock.Any(), gomock.Any(), gomock.Any()).
+			Return(&agentregistrycontrol.ListRegistriesOutput{
+				Registries: []agentregistrytypes.RegistrySummary{{RegistryId: ptr.String("reg-1")}},
+				NextToken:  ptr.String("page-2"),
+			}, nil),
+		mockSvc.EXPECT().
+			ListRegistries(gomock.Any(), gomock.Any(), gomock.Any()).
+			Return(nil, testAgentRegistryAccessDenied("ListRegistries")),
+	)
+
+	owners := map[string]string{}
+	addAgentRegistryWorkloadIdentities(context.TODO(), mockSvc, testListerOpts.Logger, owners)
+
+	a.Equal(map[string]string{"registry-reg-1": "agent registry reg-1"}, owners)
 }
