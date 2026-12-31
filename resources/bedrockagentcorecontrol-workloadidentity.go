@@ -8,6 +8,7 @@ import (
 	"github.com/gotidy/ptr"
 
 	"github.com/aws/aws-sdk-go-v2/aws"
+	"github.com/aws/aws-sdk-go-v2/service/agentregistrycontrol"
 	"github.com/aws/aws-sdk-go-v2/service/bedrockagentcorecontrol"
 
 	"github.com/ekristen/libnuke/pkg/registry"
@@ -33,6 +34,7 @@ func init() {
 			BedrockAgentCoreAgentRuntimeResource,
 			BedrockAgentCoreGatewayResource,
 			BedrockAgentCoreRegistryResource,
+			AgentRegistryRegistryResource,
 		},
 	})
 }
@@ -94,7 +96,7 @@ func (l *BedrockAgentCoreWorkloadIdentityLister) List(ctx context.Context, o int
 	}
 
 	if len(workloadIdentities) > 0 {
-		owners := workloadIdentityOwners(ctx, svc, opts.Region.Name, opts.Logger)
+		owners := workloadIdentityOwners(ctx, svc, agentRegistryOwnerClient(opts), opts.Region.Name, opts.Logger)
 
 		for _, identity := range workloadIdentities {
 			if owner, ok := owners[ptr.ToString(identity.Name)]; ok {
@@ -108,6 +110,17 @@ func (l *BedrockAgentCoreWorkloadIdentityLister) List(ctx context.Context, o int
 	}
 
 	return resources, nil
+}
+
+// agentRegistryOwnerClient returns the client that finds the workload identities AWS Agent Registry registries
+// own, or a nil interface in a region the service isn't in, so the probe is skipped there. Agent Registry is a
+// different service, so the client is built from the cross-service config.
+func agentRegistryOwnerClient(opts *nuke.ListerOpts) agentregistrycontrol.ListRegistriesAPIClient {
+	if !(&AgentRegistry{}).IsSupportedRegion(opts.Region.Name) {
+		return nil
+	}
+
+	return agentregistrycontrol.NewFromConfig(*opts.CrossServiceConfig())
 }
 
 type BedrockAgentCoreWorkloadIdentity struct {

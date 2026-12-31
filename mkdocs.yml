@@ -133,10 +133,23 @@ nav:
     - AWS Transfer Workflow: resources/aws-transfer-workflow.md
     - Access Analyzer Archive Rule: resources/access-analyzer-archive-rule.md
     - Access Analyzer: resources/access-analyzer.md
+    - Agent Registry Auto Detection: resources/agent-registry-auto-detection.md
+    - Agent Registry Publisher Association: resources/agent-registry-publisher-association.md
+    - Agent Registry Publisher: resources/agent-registry-publisher.md
+    - Agent Registry Registry Record: resources/agent-registry-registry-record.md
+    - Agent Registry Registry: resources/agent-registry-registry.md
     - Amg Workspace: resources/amg-workspace.md
     - Amp Scraper: resources/amp-scraper.md
     - Amp Workspace: resources/amp-workspace.md
     - Amplify App: resources/amplify-app.md
+    - Amplify Gen 3App: resources/amplify-gen-3app.md
+    - Amplify Gen 3Domain Association: resources/amplify-gen-3domain-association.md
+    - Amplify Gen 3Environment: resources/amplify-gen-3environment.md
+    - Amplify Gen 3Git Connection: resources/amplify-gen-3git-connection.md
+    - Amplify Gen 3Integration Configuration: resources/amplify-gen-3integration-configuration.md
+    - Amplify Gen 3Integration Connection: resources/amplify-gen-3integration-connection.md
+    - Amplify Gen 3Network Connector: resources/amplify-gen-3network-connector.md
+    - Amplify Gen 3Source Upload: resources/amplify-gen-3source-upload.md
     - Api Gateway Api Key: resources/api-gateway-api-key.md
     - Api Gateway Client Certificate: resources/api-gateway-client-certificate.md
     - Api Gateway Domain Name: resources/api-gateway-domain-name.md
@@ -249,6 +262,7 @@ nav:
     - Code Artifact Repository: resources/code-artifact-repository.md
     - Code Build Build Batch: resources/code-build-build-batch.md
     - Code Build Build: resources/code-build-build.md
+    - Code Build Fleet: resources/codebuild-fleet.md
     - Code Build Project: resources/code-build-project.md
     - Code Build Report Group: resources/code-build-report-group.md
     - Code Build Report: resources/code-build-report.md
@@ -283,6 +297,15 @@ nav:
     - Config Service Configuration Recorder: resources/config-service-configuration-recorder.md
     - Config Service Conformance Pack: resources/config-service-conformance-pack.md
     - Config Service Delivery Channel: resources/config-service-delivery-channel.md
+    - Continuum Collector: resources/continuum-collector.md
+    - Continuum Environment: resources/continuum-environment.md
+    - Continuum Integration: resources/continuum-integration.md
+    - Continuum Pentest: resources/continuum-pentest.md
+    - Continuum Supply Chain Policy Exception: resources/continuum-supply-chain-policy-exception.md
+    - Continuum Supply Chain Policy: resources/continuum-supply-chain-policy.md
+    - Continuum Target Domain: resources/continuum-target-domain.md
+    - Credential Broker Credential Provider Pool: resources/credential-broker-credential-provider-pool.md
+    - Credential Broker Credential Provider: resources/credential-broker-credential-provider.md
     - Data Pipeline Pipeline: resources/data-pipeline-pipeline.md
     - Database Migration Service Certificate: resources/database-migration-service-certificate.md
     - Database Migration Service Endpoint: resources/database-migration-service-endpoint.md
