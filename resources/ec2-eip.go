@@ -2,8 +2,12 @@ package resources
 
 import (
 	"context"
+	"errors"
+	"fmt"
 
-	"github.com/aws/aws-sdk-go/service/ec2" //nolint:staticcheck
+	"github.com/aws/aws-sdk-go-v2/service/ec2"
+	ec2types "github.com/aws/aws-sdk-go-v2/service/ec2/types"
+	"github.com/aws/smithy-go"
 
 	"github.com/ekristen/libnuke/pkg/registry"
 	"github.com/ekristen/libnuke/pkg/resource"
@@ -23,21 +27,26 @@ func init() {
 	})
 }
 
-type EC2AddressLister struct{}
+type EC2AddressLister struct {
+	svc EC2API
+}
 
-func (l *EC2AddressLister) List(_ context.Context, o interface{}) ([]resource.Resource, error) {
+func (l *EC2AddressLister) List(ctx context.Context, o interface{}) ([]resource.Resource, error) {
 	opts := o.(*nuke.ListerOpts)
 
-	svc := ec2.New(opts.Session)
+	svc := l.svc
+	if svc == nil {
+		svc = ec2.NewFromConfig(*opts.Config)
+	}
 
-	params := &ec2.DescribeAddressesInput{}
-	resp, err := svc.DescribeAddresses(params)
+	resp, err := svc.DescribeAddresses(ctx, &ec2.DescribeAddressesInput{})
 	if err != nil {
 		return nil, err
 	}
 
 	resources := make([]resource.Resource, 0)
-	for _, out := range resp.Addresses {
+	for i := range resp.Addresses {
+		out := &resp.Addresses[i]
 		resources = append(resources, &EC2Address{
 			svc:                svc,
 			AllocationID:       out.AllocationId,
@@ -52,24 +61,36 @@ func (l *EC2AddressLister) List(_ context.Context, o interface{}) ([]resource.Re
 }
 
 type EC2Address struct {
-	svc                *ec2.EC2
-	AllocationID       *string
-	PublicIP           *string
-	CustomerOwnedIP    *string
-	NetworkBorderGroup *string
-	Tags               []*ec2.Tag
+	svc                EC2API
+	AllocationID       *string        `description:"The allocation ID of the address"`
+	PublicIP           *string        `description:"The public IP address"`
+	CustomerOwnedIP    *string        `description:"The customer-owned IP address"`
+	NetworkBorderGroup *string        `description:"The network border group the address is advertised from"`
+	Tags               []ec2types.Tag `description:"The tags associated with the address"`
 }
 
-func (r *EC2Address) Remove(_ context.Context) error {
-	_, err := r.svc.ReleaseAddress(&ec2.ReleaseAddressInput{
+func (r *EC2Address) Remove(ctx context.Context) error {
+	_, err := r.svc.ReleaseAddress(ctx, &ec2.ReleaseAddressInput{
 		AllocationId:       r.AllocationID,
 		NetworkBorderGroup: r.NetworkBorderGroup,
 	})
-	if err != nil {
-		return err
+	if err == nil {
+		return nil
 	}
 
-	return nil
+	// An address can't be released while it has a reverse DNS (PTR) record. Resetting the record is
+	// asynchronous, so the release fails until it completes and is retried on a later pass.
+	var apiErr smithy.APIError
+	if r.AllocationID != nil && errors.As(err, &apiErr) && apiErr.ErrorCode() == "InvalidAddress.PtrSet" {
+		if _, resetErr := r.svc.ResetAddressAttribute(ctx, &ec2.ResetAddressAttributeInput{
+			AllocationId: r.AllocationID,
+			Attribute:    ec2types.AddressAttributeNameDomainName,
+		}); resetErr != nil {
+			return fmt.Errorf("unable to reset the address's PTR record: %w", resetErr)
+		}
+	}
+
+	return err
 }
 
 func (r *EC2Address) Properties() types.Properties {

@@ -14,10 +14,10 @@ EC2Address
 ## Properties
 
 
-- `AllocationID`: No Description
-- `CustomerOwnedIP`: No Description
-- `NetworkBorderGroup`: No Description
-- `PublicIP`: No Description
+- `AllocationID`: The allocation ID of the address
+- `CustomerOwnedIP`: The customer-owned IP address
+- `NetworkBorderGroup`: The network border group the address is advertised from
+- `PublicIP`: The public IP address
 - `tag:<key>:`: This resource has tags with property `Tags`. These are key/value pairs that are
 	added as their own property with the prefix of `tag:` (e.g. [tag:example: "value"]) 
 
