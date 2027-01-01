@@ -8,9 +8,11 @@ import (
 	"github.com/gotidy/ptr"
 
 	"github.com/aws/aws-sdk-go-v2/service/s3"
+	s3types "github.com/aws/aws-sdk-go-v2/service/s3/types"
 
 	"github.com/ekristen/libnuke/pkg/registry"
 	"github.com/ekristen/libnuke/pkg/resource"
+	libsettings "github.com/ekristen/libnuke/pkg/settings"
 	"github.com/ekristen/libnuke/pkg/types"
 
 	"github.com/ekristen/aws-nuke/v3/pkg/nuke"
@@ -24,6 +26,9 @@ func init() {
 		Scope:    nuke.Account,
 		Resource: &S3Object{},
 		Lister:   &S3ObjectLister{},
+		Settings: []string{
+			"LoadObjectTags",
+		},
 	})
 }
 
@@ -79,6 +84,7 @@ func (l *S3ObjectLister) List(ctx context.Context, o interface{}) ([]resource.Re
 					Key:          out.Key,
 					VersionID:    out.VersionId,
 					IsLatest:     out.IsLatest,
+					deleteMarker: true,
 				})
 			}
 		}
@@ -89,11 +95,36 @@ func (l *S3ObjectLister) List(ctx context.Context, o interface{}) ([]resource.Re
 
 type S3Object struct {
 	svc          *s3.Client
+	settings     *libsettings.Setting
+	deleteMarker bool
 	Bucket       *string
 	CreationDate *time.Time
 	Key          *string
 	VersionID    *string
 	IsLatest     *bool
+	Tags         []s3types.Tag
+}
+
+func (r *S3Object) Settings(setting *libsettings.Setting) {
+	r.settings = setting
+}
+
+func (r *S3Object) Filter() error {
+	if r.settings == nil || !r.settings.GetBool("LoadObjectTags") || r.deleteMarker {
+		return nil
+	}
+
+	out, err := r.svc.GetObjectTagging(context.Background(), &s3.GetObjectTaggingInput{
+		Bucket:    r.Bucket,
+		Key:       r.Key,
+		VersionId: r.VersionID,
+	})
+	if err != nil {
+		return fmt.Errorf("unable to get object tags for %s: %w", r.String(), err)
+	}
+
+	r.Tags = out.TagSet
+	return nil
 }
 
 func (r *S3Object) Remove(ctx context.Context) error {
