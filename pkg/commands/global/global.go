@@ -79,36 +79,95 @@ func Before(ctx context.Context, c *cli.Command) (context.Context, error) {
 		_ = c.Set("log-format", "json")
 	}
 
+	var selectedFormatter logrus.Formatter
+	var stripHandler bool
 	switch c.String("log-format") {
 	case "json":
-		logrus.SetFormatter(&logrus.JSONFormatter{
+		selectedFormatter = &logrus.JSONFormatter{
 			DisableHTMLEscape: true,
-		})
-		// note: this is a hack to remove the _handler key from the log output
-		logrus.AddHook(&StructuredHook{})
+		}
+		stripHandler = true
 	case "kv":
-		logrus.SetFormatter(&logrus.TextFormatter{
+		selectedFormatter = &logrus.TextFormatter{
 			DisableColors: true,
 			FullTimestamp: true,
-		})
+		}
 	default:
-		logrus.SetFormatter(logFormatter)
+		selectedFormatter = logFormatter
 	}
 
+	level := logrus.InfoLevel
 	switch c.String("log-level") {
 	case "trace":
-		logrus.SetLevel(logrus.TraceLevel)
+		level = logrus.TraceLevel
 	case "debug":
-		logrus.SetLevel(logrus.DebugLevel)
+		level = logrus.DebugLevel
 	case "info":
-		logrus.SetLevel(logrus.InfoLevel)
+		level = logrus.InfoLevel
 	case "warn":
-		logrus.SetLevel(logrus.WarnLevel)
+		level = logrus.WarnLevel
 	case "error":
-		logrus.SetLevel(logrus.ErrorLevel)
+		level = logrus.ErrorLevel
+	}
+
+	if level < logrus.InfoLevel {
+		// Keep logrus emitting up to InfoLevel so user-facing run output
+		// (println entries and resource state lines) still renders when
+		// warning/info diagnostic logs are suppressed.
+		logrus.SetLevel(logrus.InfoLevel)
+		logrus.SetFormatter(&levelFilterFormatter{
+			minLevel:     level,
+			inner:        selectedFormatter,
+			stripHandler: stripHandler,
+		})
+	} else {
+		logrus.SetLevel(level)
+		if stripHandler {
+			// note: this is a hack to remove the _handler key from the log output
+			logrus.AddHook(&StructuredHook{})
+		}
+		logrus.SetFormatter(selectedFormatter)
 	}
 
 	return ctx, nil
+}
+
+type levelFilterFormatter struct {
+	minLevel     logrus.Level
+	inner        logrus.Formatter
+	stripHandler bool
+}
+
+func (f *levelFilterFormatter) Format(entry *logrus.Entry) ([]byte, error) {
+	if entry == nil {
+		return nil, nil
+	}
+
+	if entry.Level > f.minLevel && !isRunOutput(entry) {
+		return nil, nil
+	}
+
+	if f.stripHandler && entry.Data != nil {
+		delete(entry.Data, "_handler")
+	}
+
+	return f.inner.Format(entry)
+}
+
+func isRunOutput(entry *logrus.Entry) bool {
+	if entry == nil || entry.Data == nil {
+		return false
+	}
+
+	if handler, ok := entry.Data["_handler"].(string); ok && handler == "println" {
+		return true
+	}
+
+	_, hasState := entry.Data["state_code"]
+	_, hasType := entry.Data["type"]
+	_, hasOwner := entry.Data["owner"]
+
+	return hasState && hasType && hasOwner
 }
 
 type StructuredHook struct {
