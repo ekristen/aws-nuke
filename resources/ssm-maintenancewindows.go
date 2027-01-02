@@ -3,6 +3,8 @@ package resources
 import (
 	"context"
 
+	"github.com/sirupsen/logrus"
+
 	"github.com/aws/aws-sdk-go/aws"                  //nolint:staticcheck
 	"github.com/aws/aws-sdk-go/service/ssm"          //nolint:staticcheck
 	"github.com/aws/aws-sdk-go/service/ssm/ssmiface" //nolint:staticcheck
@@ -47,19 +49,22 @@ func listSSMMaintenanceWindows(svc ssmiface.SSMAPI) ([]resource.Resource, error)
 		}
 
 		for _, windowIdentity := range output.WindowIdentities {
+			var tags []*ssm.Tag
 			tagResp, tagErr := svc.ListTagsForResource(&ssm.ListTagsForResourceInput{
 				ResourceId:   windowIdentity.WindowId,
 				ResourceType: aws.String(ssm.ResourceTypeForTaggingMaintenanceWindow),
 			})
 			if tagErr != nil {
-				return nil, tagErr
+				logrus.WithError(tagErr).Error("unable to list tags for maintenance window")
+			} else if tagResp != nil {
+				tags = tagResp.TagList
 			}
 
 			resources = append(resources, &SSMMaintenanceWindow{
 				svc:  svc,
 				ID:   windowIdentity.WindowId,
 				Name: windowIdentity.Name,
-				tags: tagResp.TagList,
+				tags: tags,
 			})
 		}
 
